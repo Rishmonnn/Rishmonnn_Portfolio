@@ -155,7 +155,7 @@ export default function Cosmos({ settings }) {
       iris.style.opacity = open > 0 ? 1 : 0;
       if (open > 0) {
         const r = open * open * Math.hypot(w, h) * 0.62;
-        iris.style.background = `radial-gradient(circle at ${cx}px ${cy}px, var(--paper) ${r}px, rgba(242, 243, 243, 0) ${r * 1.25 + 30}px)`;
+        iris.style.background = `radial-gradient(circle at ${cx}px ${cy}px, var(--mint) ${r}px, rgba(136, 249, 192, 0) ${r * 1.25 + 30}px)`;
       }
 
       // The hole opening in the last sheet

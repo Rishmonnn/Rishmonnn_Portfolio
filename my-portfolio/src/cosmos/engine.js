@@ -3,6 +3,18 @@
  * WebGL2. This file only knows how to draw one frame from a set of numbers.
  * What those numbers are at each scroll position is decided in director.js.
  */
+const rgb = (hex) =>
+  `vec3(${[1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(4))})`;
+
+// Same three colours as the top of index.css, plus a pale indigo for the
+// brightest trails
+const PALETTE = {
+  onyx: rgb("#01010d"),
+  indigo: rgb("#6331fb"),
+  mint: rgb("#88f9c0"),
+  pale: rgb("#d9ccff"),
+};
+
 const SPIRAL = `
   uniform float uFlow, uRot, uPull, uPitch, uDist, uLift, uTrail, uArms, uZoom;
   uniform vec2 uRes, uCore;
@@ -27,9 +39,9 @@ const STREAK_VS = `#version 300 es
   precision highp float;
   layout(location=0) in vec2 aCorner;  // x: 0 tail .. 1 head, y: -1 .. 1
   layout(location=1) in vec4 aSeed;    // life, angle, height, brightness
-  layout(location=2) in vec2 aMore;    // speed, warmth
+  layout(location=2) in vec2 aMore;    // speed, tint
   uniform float uDpr, uDim;
-  out float vA; out float vSide; out float vWarm;
+  out float vA; out float vSide; out float vTint;
   ${SPIRAL}
   void main() {
     float life = fract(aSeed.x + uFlow * aMore.x);
@@ -51,16 +63,19 @@ const STREAK_VS = `#version 300 es
        * mix(1.0, 0.08 + 1.5 * arm * arm, uArms)
        * pow(aCorner.x, 1.4) * smoothstep(0.02, 0.35, a.w) * uDim;
     vSide = aCorner.y;
-    vWarm = aMore.y;
+    vTint = aMore.y;
   }`;
 
 const STREAK_FS = `#version 300 es
   precision mediump float;
-  in float vA; in float vSide; in float vWarm;
+  in float vA; in float vSide; in float vTint;
   out vec4 o;
   void main() {
     float edge = 1.0 - vSide * vSide;
-    o = vec4(mix(vec3(0.93, 0.95, 1.0), vec3(1.0, 0.42, 0.2), vWarm), vA * edge);
+    // Mostly indigo, some pale, about one in six mint
+    vec3 c = mix(${PALETTE.indigo} * 1.3, ${PALETTE.pale}, smoothstep(0.4, 0.95, vTint));
+    if (vTint < 0.16) c = ${PALETTE.mint} * 1.1;
+    o = vec4(c, vA * edge);
   }`;
 
 const QUAD_VS = `#version 300 es
@@ -78,7 +93,7 @@ const SKY_FS = `#version 300 es
     return float((n ^ (n >> 13)) >> 8) / 16777216.0;
   }
   void main() {
-    vec3 c = mix(vec3(0.085, 0.09, 0.1), vec3(0.012, 0.012, 0.016), smoothstep(-1.0, 0.35, v.y));
+    vec3 c = mix(vec3(0.07, 0.035, 0.2), ${PALETTE.onyx}, smoothstep(-1.0, 0.3, v.y));
     vec2 cell = floor(gl_FragCoord.xy / (3.0 * uDpr));
     float h = hash(cell);
     c += step(0.9988, h) * (0.12 + 0.5 * hash(cell + 7.0));
@@ -88,13 +103,15 @@ const SKY_FS = `#version 300 es
 
 const GLOW_FS = `#version 300 es
   precision highp float;
-  in vec2 v; out vec4 o; uniform vec2 uRes, uGlowAt; uniform float uGlow, uFlash; uniform vec3 uPaper;
+  in vec2 v; out vec4 o; uniform vec2 uRes, uGlowAt; uniform float uGlow, uFlash;
   void main() {
     vec2 d = (v - uGlowAt) * vec2(uRes.x / uRes.y, 1.0);
     float r = length(d);
     float g = uGlow * (0.05 / (r * r * 6.0 + 0.05) + uGlow * 0.5 * exp(-r * 2.2));
-    float a = max(1.0 - exp(-g * 1.4), uFlash); // rolls off softly instead of clipping to a disc
-    o = vec4(mix(vec3(1.0), uPaper, uFlash), a);
+    // The flash opens from the core outwards, so it never greys the whole screen
+    float open = smoothstep(r * 0.6, r * 0.6 + 0.7, uFlash * 2.6);
+    float a = max(1.0 - exp(-g * 1.4), open);
+    o = vec4(${PALETTE.mint}, a);
   }`;
 
 function program(gl, vs, fs) {
@@ -149,7 +166,7 @@ export function createEngine(canvas, count) {
       (Math.random() - 0.5) * 0.09,
       Math.random(),
       Math.round(1 + Math.random() * 2), // whole numbers keep the flow seamless
-      Math.random() < 0.035 ? 1 : 0,
+      Math.random(),
     );
   }
   buffer(seeds);
@@ -204,7 +221,6 @@ export function createEngine(canvas, count) {
         gl.uniform2f(glow.at.uGlowAt, s.coreX, s.coreY);
         gl.uniform1f(glow.at.uGlow, s.glow);
         gl.uniform1f(glow.at.uFlash, s.flash);
-        gl.uniform3f(glow.at.uPaper, 0.949, 0.953, 0.953);
         gl.bindVertexArray(quad);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }

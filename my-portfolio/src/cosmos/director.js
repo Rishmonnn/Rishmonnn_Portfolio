@@ -16,16 +16,16 @@ export const ramp = (a, b, v) => {
 };
 
 // Each shot is a camera and a mood. x, y place the hole on screen (-1 to 1)
-const REST = { x: 0.34, y: -0.3, pitch: 0.27, dist: 2.5, lift: 0, pull: 0.1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.42 };
-const PLUNGE = { x: 0, y: -0.05, pitch: 0.52, dist: 2.0, lift: -0.35, pull: 1.15, trail: 0.85, arms: 0, glow: 1.5, flash: 0, dim: 0.85 };
-const INSIDE = { x: 0, y: 0, pitch: 1.5, dist: 2.7, lift: 0, pull: 0.55, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 0.95 };
-const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, dist: 2.3, lift: 0, pull: 0.5, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.5 };
+const REST = { x: 0.34, y: -0.3, pitch: 0.27, dist: 2.5, lift: 0, pull: 0.1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85 };
+const PLUNGE = { x: 0, y: -0.05, pitch: 0.52, dist: 2.0, lift: -0.35, pull: 1.15, trail: 0.85, arms: 0, glow: 1.5, flash: 0, dim: 1.05 };
+const INSIDE = { x: 0, y: 0, pitch: 1.5, dist: 2.7, lift: 0, pull: 0.55, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 1.3 };
+const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, dist: 2.3, lift: 0, pull: 0.5, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75 };
 
 const mix = (a, b, t) =>
   Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
 
 export function journeyShot(p, portrait) {
-  const rest = portrait ? { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1 } : REST;
+  const rest = portrait ? { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1, dim: 1.3 } : REST;
   if (p < 0.5) {
     const shot = mix(rest, PLUNGE, ramp(0.1, 0.46, p));
     shot.glow = lerp(rest.glow, 1.5, Math.pow(ramp(0.2, 0.48, p), 2.5));

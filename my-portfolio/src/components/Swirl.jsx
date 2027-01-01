@@ -12,7 +12,7 @@ function arcs(seed, count) {
       d: `M${pt(a, r)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${pt(a + len, r * 0.94)}`,
       o: (0.12 + Math.pow(rnd(), 2) * 0.88).toFixed(2),
       w: (0.5 + rnd() * 1.1).toFixed(2),
-      hot: rnd() < 0.04,
+      hot: rnd() < 0.14,
     };
   });
 }

@@ -1,53 +1,56 @@
 /* ================= TOKENS ================= */
 /*
- * Three tones. Put a tone class on any section, card or panel and
- * everything inside picks up its colours.
- *   night  deep blue sky (the default)
- *   volt   solid electric blue
- *   day    white, like the lit side of the moon
+ * Three colours: onyx, indigo, mint. Put a tone class on any section, card
+ * or panel and everything inside picks up its colours.
+ *   night  onyx black (the default)
+ *   volt   electric indigo
+ *   mint   tropical mint. Use it sparingly, it is the accent
  */
 :root {
-  --electric: #1a35ff;
-  --deep: #060d4f;
+  --onyx: #01010d;
+  --indigo: #6331fb;
+  --mint: #88f9c0;
+  --font-poster: "Anton", "Archivo Narrow", Impact, sans-serif;
+  --font-script: "Playfair Display", "Bodoni MT", Georgia, serif;
   --font-display: "Archivo", "Inter Tight", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
-  --nav-height: 64px;
+  --nav-height: 76px;
 }
 :root,
 .tone-night {
-  --bg: var(--deep);
-  --panel: #0a1470;
+  --bg: var(--onyx);
+  --panel: #0d0a22;
   --ink: #ffffff;
-  --soft: #d3deff;
-  --muted: #a9b9f5;
-  --volt: #8ad4ff; /* accent for text, rules and glows */
-  --fill: #ffffff; /* solid buttons */
-  --on-fill: var(--electric);
-  --line: rgba(190, 210, 255, 0.24);
+  --soft: #d2ccea;
+  --muted: #a49cc8;
+  --volt: var(--mint); /* accent for text, rules and glows */
+  --fill: var(--mint); /* solid buttons */
+  --on-fill: var(--onyx);
+  --line: rgba(160, 135, 255, 0.28);
   color: var(--ink);
 }
 .tone-volt {
-  --bg: var(--electric);
-  --panel: #1029e0;
+  --bg: var(--indigo);
+  --panel: #4f20e0;
   --ink: #ffffff;
-  --soft: #eaf0ff;
-  --muted: #d9e3ff;
-  --volt: #c9ecff;
-  --fill: #ffffff;
-  --on-fill: var(--electric);
+  --soft: #f0ebff;
+  --muted: #e2d9ff;
+  --volt: var(--mint);
+  --fill: var(--mint);
+  --on-fill: var(--onyx);
   --line: rgba(255, 255, 255, 0.32);
   color: var(--ink);
 }
-.tone-day {
-  --bg: #ffffff;
-  --panel: #ffffff;
-  --ink: #0a1464;
-  --soft: #333e85;
-  --muted: #55609f;
-  --volt: var(--electric);
-  --fill: var(--electric);
-  --on-fill: #ffffff;
-  --line: rgba(26, 53, 255, 0.24);
+.tone-mint {
+  --bg: var(--mint);
+  --panel: #6fe6aa;
+  --ink: var(--onyx);
+  --soft: #10302a;
+  --muted: #1d4438;
+  --volt: #4a17e0;
+  --fill: var(--onyx);
+  --on-fill: var(--mint);
+  --line: rgba(1, 1, 13, 0.35);
   color: var(--ink);
 }
 /* ================= BASE ================= */
@@ -120,25 +123,27 @@ main,
   clip-path: polygon(0 62%, 9% 20%, 8% 58%, 21% 8%, 20% 66%, 34% 30%, 33% 74%, 49% 0, 47% 60%, 62% 26%, 61% 70%, 76% 10%, 75% 56%, 89% 24%, 88% 64%, 100% 18%, 100% 100%, 0 100%);
 }
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .section-title {
   margin: 0.75rem 0 3rem;
-  font-weight: 800;
-  font-size: clamp(2.6rem, 9vw, 6.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 10vw, 7.5rem);
+  line-height: 0.98;
   text-transform: uppercase;
 }
 .section-title em {
+  font-family: var(--font-script);
   font-style: italic;
-  font-weight: 900;
-  font-stretch: 125%;
-  color: var(--volt);
+  font-weight: 500;
+  font-size: 0.86em;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
 }
 
 /* ================= BUTTONS ================= */
@@ -148,11 +153,13 @@ main,
   gap: 0.6rem;
   padding: 0.9rem 1.6rem;
   border: 1px solid var(--volt);
+  border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.15em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
   transition:
@@ -166,12 +173,13 @@ main,
 }
 .btn-primary {
   background: var(--fill);
+  border-color: var(--fill);
   color: var(--on-fill);
 }
 .btn-primary:hover {
-  background: var(--volt);
-  border-color: var(--volt);
-  color: var(--deep);
+  background: #fff;
+  border-color: #fff;
+  color: var(--onyx);
 }
 .btn:disabled {
   opacity: 0.5;
@@ -195,9 +203,15 @@ main,
   top: 0;
   z-index: 100;
   height: var(--nav-height);
-  background: rgba(6, 13, 79, 0.96);
+  border-bottom: 1px solid transparent;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.navbar.solid {
+  background: rgba(1, 1, 13, 0.92);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  border-color: var(--line);
 }
 .nav-inner {
   height: 100%;
@@ -205,6 +219,9 @@ main,
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
+}
+.navbar .container {
+  width: min(1560px, 100% - 5rem); /* lines up with the hero */
 }
 .logo {
   display: block;
@@ -217,7 +234,7 @@ main,
 }
 .mark-bolt {
   fill: var(--volt);
-  stroke: var(--deep);
+  stroke: var(--onyx);
   stroke-width: 2.5;
   paint-order: stroke;
 }
@@ -225,33 +242,43 @@ main,
   color: var(--volt);
 }
 .nav-links {
+  flex: 1;
   display: flex;
-  gap: 2.25rem;
+  align-items: center;
+  gap: 2.5rem;
+  margin-left: 3rem;
 }
 .nav-links a {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted);
   transition: color 0.2s;
 }
-.nav-links a span {
-  margin-right: 0.5em;
-  color: var(--volt);
-}
 .nav-links a:hover {
-  color: var(--ink);
+  color: var(--volt);
 }
 .nav-right {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
-.scroll-readout {
-  min-width: 24ch;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+@media (min-width: 769px) {
+  .nav-right {
+    display: none;
+  }
+  .nav-cta {
+    margin-left: auto;
+  }
+  .nav-cta a {
+    padding: 0.6rem 1.5rem;
+    border: 1px solid var(--volt);
+    border-radius: 999px;
+  }
+  .nav-cta a:hover {
+    background: var(--volt);
+    color: var(--onyx);
+  }
 }
 .menu-btn {
   display: none;
@@ -282,57 +309,116 @@ main,
   position: sticky;
   top: 0;
   height: 100vh;
-  display: flex;
-  align-items: center;
+  margin-top: calc(var(--nav-height) * -1); /* the sky runs up behind the navbar */
   overflow: hidden;
 }
-.moonlight {
+.eclipse {
   position: absolute;
   inset: 0;
-  background: #fff;
+  background: var(--onyx);
   pointer-events: none;
 }
-.hero-copy {
-  max-width: 640px;
+.hero-grid {
+  position: absolute;
+  inset: calc(var(--nav-height) + 1rem) 0 9.5rem;
+  width: min(1560px, 100% - 5rem);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1rem, 3vh, 2.25rem);
 }
-
+/* The name splits around the moon: left half high, right half lower */
 .hero-name {
-  margin: 1rem 0 1.5rem;
-  font-weight: 900;
-  font-style: italic;
-  font-stretch: 125%;
-  font-size: clamp(2.9rem, 6.5vw, 6.75rem);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(5rem, min(11.2vw, 23vh), 13rem);
+  font-weight: 400;
+  line-height: 1;
 }
-.hero-name span {
+.hero-name b,
+.hero-name i {
   display: block;
 }
-.hero-name span:last-child {
-  margin-left: 0.35em; /* steps across like a fork of lightning */
+.hero-name b {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+.hero-name i {
+  margin-top: -0.12em;
+  font-family: var(--font-script);
+  font-weight: 500;
+  font-size: 0.68em;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.hero-right {
+  margin-top: 0.42em;
+  text-align: right;
+}
+.hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
 }
 .hero-role {
-  max-width: 40ch;
-  margin-bottom: 2rem;
-  font-size: 1.1rem;
-  color: var(--soft);
+  max-width: 34ch;
+  margin-bottom: 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
 }
-.scroll-hint {
+.hero-facts {
+  width: 250px;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+.hero-facts li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+.hero-facts li:last-child {
+  border-bottom-color: var(--mint);
+}
+.hero-tools {
   position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translate(-50%, 0);
-  animation: bob 2.4s ease-in-out infinite;
+  inset: auto 0 1.9rem;
+  width: fit-content;
+  margin-inline: auto;
+  text-align: center;
 }
-@keyframes bob {
-  0%,
-  100% {
-    transform: translate(-50%, 0);
-  }
-  50% {
-    transform: translate(-50%, 6px);
-  }
+.hero-tools p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--mint);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.hero-tools p::before,
+.hero-tools p::after {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: var(--mint);
+}
+.hero-tools ul {
+  display: flex;
+}
+.hero-tools li {
+  padding: 0 1.6rem;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+.hero-tools li + li {
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 /* ================= ABOUT ================= */
@@ -346,14 +432,14 @@ main,
    screen-reader copy and double up the first line. */
 .about-text .decrypt-live {
   display: block;
-  /* A charge runs down the text: a band of electric blue over the ink */
+  /* A charge runs down the text: a band of mint over the ink */
   background: linear-gradient(
     180deg,
-    var(--ink) 40%,
-    var(--electric) 47%,
-    #2f8cff 50%,
-    var(--electric) 53%,
-    var(--ink) 60%
+    var(--soft) 40%,
+    var(--mint) 47%,
+    #ffffff 50%,
+    var(--mint) 53%,
+    var(--soft) 60%
   );
 
   /* 300% height gives the vertical band plenty of room to fall cleanly */
@@ -411,7 +497,7 @@ main,
   width: 100%;
   max-width: 100%;
   border-top: 4px solid var(--volt);
-  box-shadow: 0 30px 60px rgba(6, 13, 79, 0.28);
+  box-shadow: 0 30px 60px rgba(1, 1, 13, 0.45);
   font-family: var(--font-mono);
   display: flex;
   flex-direction: column;
@@ -621,7 +707,7 @@ main,
   border: 1px solid var(--line);
   padding: 2rem;
   border-top: 3px solid var(--volt);
-  box-shadow: 0 20px 40px rgba(6, 13, 79, 0.28);
+  box-shadow: 0 20px 40px rgba(1, 1, 13, 0.45);
 }
 
 .panel-header {
@@ -716,7 +802,7 @@ main,
 
   /* Scale down the massive global heading specifically for this sidebar */
   .projects-sticky-sidebar .section-title {
-    font-size: clamp(2rem, 5vw, 4.2rem);
+    font-size: clamp(3rem, 6vw, 5.4rem);
     hyphens: auto; /* Ensures long text breaks gracefully on smaller laptops */
   }
 }
@@ -795,11 +881,11 @@ main,
   padding: 1.5rem 2rem 2rem;
   background: var(--bg);
   border: 1px solid var(--line);
-  box-shadow: 0 40px 80px rgba(6, 13, 79, 0.28);
+  box-shadow: 0 40px 80px rgba(1, 1, 13, 0.45);
   will-change: transform;
 }
 .pcard.tone-volt,
-.pcard.tone-night {
+.pcard.tone-mint {
   border-color: transparent;
 }
 .moon-badge {
@@ -808,12 +894,17 @@ main,
   overflow: visible;
 }
 .badge-halo {
-  fill: #7fb4ff;
+  fill: #a688ff;
   opacity: 0.28;
 }
+.badge-rim {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.5;
+}
 .badge-bolt {
-  fill: #fff;
-  stroke: var(--electric);
+  fill: var(--mint);
+  stroke: var(--onyx);
   stroke-width: 5;
   stroke-linejoin: round;
   paint-order: stroke;
@@ -835,10 +926,10 @@ main,
 }
 .pcard-title {
   margin-bottom: 1rem;
-  font-weight: 800;
-  font-size: clamp(2rem, 5.5vw, 4.2rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 7vw, 5.6rem);
+  line-height: 1.02;
   text-transform: uppercase;
 }
 .pcard-text p {
@@ -884,6 +975,9 @@ main,
 .contact-intro {
   margin-bottom: 2rem;
   color: var(--soft);
+}
+.form .btn {
+  justify-content: center;
 }
 .form {
   display: grid;
@@ -996,7 +1090,7 @@ main,
 
   /* Scale down the heading to fit the sidebar */
   .experience-sticky-sidebar .section-title {
-    font-size: clamp(2rem, 5vw, 4.2rem);
+    font-size: clamp(3rem, 6vw, 5.4rem);
     hyphens: auto;
   }
 }
@@ -1009,7 +1103,7 @@ main,
   left: 8px;
   width: 24px;
   /* one zigzag, repeated: the timeline is a bolt */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 4 46l15-9L7 84l12-7-7 43' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linejoin='bevel'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 4 46l15-9L7 84l12-7-7 43' fill='none' stroke='%2388f9c0' stroke-width='2.5' stroke-linejoin='bevel'/%3E%3C/svg%3E")
     center top / 24px 120px repeat-y;
   z-index: 0;
 }
@@ -1032,7 +1126,7 @@ main,
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--deep);
+  background: var(--onyx);
   border: 2px solid #fff;
   box-shadow: 0 0 0 6px var(--bg);
   transition: box-shadow 0.3s;
@@ -1068,10 +1162,11 @@ main,
 }
 
 .commit-role {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-family: var(--font-poster);
+  font-size: 1.9rem;
+  font-weight: 400;
   text-transform: uppercase;
-  line-height: 1.1;
+  line-height: 1.15;
   margin-bottom: 0.3rem;
 }
 
@@ -1103,9 +1198,6 @@ main,
     padding: 5rem 0;
   }
 
-  .scroll-readout {
-    display: none;
-  }
   .menu-btn {
     display: inline-grid;
     place-items: center;
@@ -1113,9 +1205,11 @@ main,
   .nav-links {
     position: absolute;
     top: var(--nav-height);
-    left: 0;
-    right: 0;
+    left: -1.25rem; /* out to the screen edges */
+    right: -1.25rem;
     flex-direction: column;
+    align-items: stretch;
+    margin-left: 0;
     gap: 0;
     max-height: 0;
     overflow: hidden;
@@ -1161,7 +1255,6 @@ main,
     transition: none;
   }
   .dial,
-  .scroll-hint,
   .about-text .decrypt-live {
     animation: none;
   }
@@ -1240,7 +1333,7 @@ main,
   border: 1px solid var(--line);
   border-top: 3px solid var(--volt);
   background: var(--panel);
-  box-shadow: 0 20px 40px rgba(6, 13, 79, 0.28);
+  box-shadow: 0 20px 40px rgba(1, 1, 13, 0.45);
 }
 .telemetry .panel-header {
   margin-bottom: 0;
@@ -1416,8 +1509,8 @@ main,
     rgba(255, 255, 255, 0.1) 42%,
     color-mix(in srgb, var(--volt) 22%, transparent) 47%,
     rgba(255, 255, 255, 0.22) 50%,
-    rgba(90, 200, 255, 0.16) 54%,
-    rgba(120, 160, 255, 0.14) 58%,
+    rgba(136, 249, 192, 0.2) 54%,
+    rgba(99, 49, 251, 0.2) 58%,
     transparent 65%
   );
   background-size: 300% 300%;
@@ -1503,12 +1596,12 @@ main,
   border-radius: 50%;
   /* a small cratered moon */
   background:
-    radial-gradient(circle at 34% 38%, #b9ccff 0 11%, transparent 12%),
-    radial-gradient(circle at 62% 30%, #c8d7ff 0 7%, transparent 8%),
-    radial-gradient(circle at 60% 66%, #b9ccff 0 14%, transparent 15%),
-    radial-gradient(circle at 32% 70%, #c8d7ff 0 6%, transparent 7%),
-    #f6f9ff;
-  box-shadow: 0 0 44px 10px rgba(138, 190, 255, 0.55);
+    radial-gradient(circle at 34% 38%, #3a17b0 0 11%, transparent 12%),
+    radial-gradient(circle at 62% 30%, #4a22cc 0 7%, transparent 8%),
+    radial-gradient(circle at 60% 66%, #3a17b0 0 14%, transparent 15%),
+    radial-gradient(circle at 32% 70%, #4a22cc 0 6%, transparent 7%),
+    #7d52ff;
+  box-shadow: 0 0 44px 10px rgba(125, 80, 255, 0.7);
 }
 .orbit-ring {
   position: absolute;
@@ -1623,14 +1716,29 @@ main,
 /* =====================================================================
    STORM THEME EXTRAS
    ===================================================================== */
-/* The moon sits where the hero text isn't: beside it on wide screens,
-   above it on phones and portrait tablets. MoonStorm.jsx uses the same rule. */
+/* Phones and portrait tablets: the moon above, the name stacked over its
+   lower edge. MoonStorm.jsx uses the same rule. */
 @media (max-width: 900px), (orientation: portrait) {
-  .hero-stage {
-    align-items: flex-end;
-    padding-bottom: calc(var(--nav-height) + 6.5rem); /* clears the two floating buttons */
+  .hero-grid {
+    inset: auto 0 6rem;
+    width: calc(100% - 2.5rem);
   }
-  .scroll-hint {
+  .hero-name {
+    display: block;
+    font-size: clamp(4.6rem, min(23vw, 15vh), 12rem);
+  }
+  .hero-name b {
+    line-height: 1.02;
+  }
+  .hero-right {
+    display: block;
+    margin-top: -0.1em;
+  }
+  .navbar .container {
+    width: calc(100% - 2.5rem);
+  }
+  .hero-facts,
+  .hero-tools {
     display: none;
   }
 }
@@ -1657,6 +1765,34 @@ main,
   }
 }
 
+/* Soft corners */
+.pcard,
+.skills-panel,
+.telemetry,
+.operator-id.landscape {
+  border-radius: 20px;
+}
+.skills-panel,
+.telemetry,
+.operator-id.landscape {
+  border-top: 1px solid var(--line);
+}
+.field input,
+.field textarea,
+.orbit-readout {
+  border-radius: 12px;
+}
+.filter-btn,
+.tech,
+.skill,
+.orbit-chip-inner,
+.id-flip-btn {
+  border-radius: 999px;
+}
+.pcard.tone-mint .moon-badge .badge-halo {
+  fill: var(--indigo);
+}
+
 /* Floating terminal and storm control buttons */
 .hud {
   position: fixed;
@@ -1670,7 +1806,7 @@ main,
   right: 2rem;
 }
 .hud-btn {
-  background: var(--deep);
+  background: var(--onyx);
   border-color: var(--volt);
 }
 @media (max-width: 768px) {

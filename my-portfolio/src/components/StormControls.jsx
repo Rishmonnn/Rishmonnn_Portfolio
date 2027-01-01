@@ -91,11 +91,11 @@ export default function StormControls({ settings, onChange }) {
           </label>
 
           <label style={{ display: "grid", gap: "0.4rem" }}>
-            <span>Moon phase: {Math.round(settings.phase * 200)}%</span>
+            <span>Moon lit: {Math.round(50 - 50 * Math.cos(settings.phase * Math.PI * 2))}%</span>
             <input
               type="range"
-              min="0.02"
-              max="0.5"
+              min="0.5"
+              max="0.95"
               step="0.01"
               value={settings.phase}
               onChange={(e) =>

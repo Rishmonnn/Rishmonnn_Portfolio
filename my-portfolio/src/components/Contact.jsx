@@ -32,7 +32,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="section contact tone-night edge-bolt">
+    <section id="contact" className="section contact tone-volt edge-bolt">
       <div className="contact-moon">
         <MoonBadge phase={0.42} />
       </div>

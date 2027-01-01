@@ -13,7 +13,7 @@ export default function Projects() {
       : projects.filter((project) => project.category === active);
 
   return (
-    <section id="projects" className="section tone-day">
+    <section id="projects" className="section tone-night">
       <MoonDial style={{ top: "22%", right: "auto", left: "-18%" }} />
 
       <div className="container projects-layout">

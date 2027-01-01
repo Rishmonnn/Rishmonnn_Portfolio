@@ -14,7 +14,7 @@ export default function App() {
   const [storm, setStorm] = useState({
     strikes: 1,
     glow: 1,
-    phase: 0.44, // 0 = new moon, 0.5 = full
+    phase: 0.69, // 0.5 = full moon, 1 = new
   });
 
   const handleSettingChange = (key, value) => {

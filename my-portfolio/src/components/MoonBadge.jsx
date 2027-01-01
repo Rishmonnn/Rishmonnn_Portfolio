@@ -11,14 +11,16 @@ export default function MoonBadge({ phase }) {
   return (
     <svg className="moon-badge" viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="97" className="badge-halo" />
-      <circle cx="100" cy="100" r="82" fill="#f6f9ff" />
+      <circle cx="100" cy="100" r="82" fill="#7d52ff" />
       {CRATERS.map(([x, y, r]) => (
         <g key={`${x}-${y}`}>
-          <circle cx={x} cy={y} r={r} fill="#8fabf7" />
-          <circle cx={x + r * 0.14} cy={y + r * 0.14} r={r * 0.84} fill="#cfdcff" />
+          <circle cx={x} cy={y} r={r} fill="#3a17b0" />
+          <circle cx={x + r * 0.14} cy={y + r * 0.14} r={r * 0.84} fill="#6a3df5" />
         </g>
       ))}
-      <path d={shadow} fill="#0b1bb4" opacity="0.9" />
+      <path d={shadow} fill="#01010d" opacity="0.9" />
+      {/* mint rim light */}
+      <path className="badge-rim" d="M128 23A82 82 0 0 1 128 177" />
       <path
         className="badge-bolt"
         d="M128 2 78 96 104 92 70 198 142 78 112 83 150 2Z"

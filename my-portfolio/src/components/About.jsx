@@ -25,7 +25,7 @@ export default function About() {
   const [step, setStep] = useState(0);
 
   return (
-    <section id="about" className="section tone-day">
+    <section id="about" className="section tone-night">
       <MoonDial />
       <div className="container reveal" ref={ref}>
         <p className="label">01 / About</p>

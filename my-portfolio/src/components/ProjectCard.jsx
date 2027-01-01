@@ -7,6 +7,8 @@ import {
   useReducedMotion,
 } from "motion/react";
 
+const TONES = ["tone-volt", "tone-mint", "tone-night"];
+
 export default function ProjectCard({ project, index }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
@@ -40,7 +42,7 @@ export default function ProjectCard({ project, index }) {
   return (
     <div className="card-stage" ref={ref}>
       <motion.article
-        className={`pcard ${index % 2 === 0 ? "tone-volt" : "tone-night"}`}
+        className={`pcard ${TONES[index % TONES.length]}`}
         style={
           reduce ? undefined : { rotateX, rotateY, rotateZ, scale, opacity }
         }
@@ -74,7 +76,7 @@ export default function ProjectCard({ project, index }) {
           </div>
 
           {/* Each card shows a later phase. Swap for <img src=... alt=... /> later */}
-          <MoonBadge phase={0.14 + (index % 6) * 0.13} />
+          <MoonBadge phase={0.56 + (index % 5) * 0.07} />
         </div>
       </motion.article>
     </div>

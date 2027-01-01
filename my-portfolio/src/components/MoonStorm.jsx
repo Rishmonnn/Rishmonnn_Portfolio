@@ -22,7 +22,7 @@ function seeded(seed) {
 }
 
 /* ---------- look & feel (tweak these) ---------- */
-const MOON_SIZE = 0.36; // moon radius, as a share of the shorter screen side
+const MOON_SIZE = 0.41; // moon radius, as a share of the shorter screen side
 const STRIKE_GAP = [1.5, 3.6]; // seconds between strikes at strike rate 1x
 const MIN_GAP = 0.5; // never strike faster than this: rapid flashing can trigger seizures
 const SKY_FLASH = 0.16; // how much a strike lights the sky. Keep it subtle
@@ -39,7 +39,7 @@ function makeMoon(size) {
   x.beginPath();
   x.arc(r, r, r - 1, 0, TAU);
   x.clip();
-  x.fillStyle = "#f6f9ff";
+  x.fillStyle = "#7a4dff";
   x.fillRect(0, 0, size, size);
 
   // The seas: overlapping soft blue patches
@@ -54,8 +54,8 @@ function makeMoon(size) {
       const py = (sy + (rnd() - 0.5) * sr) * size;
       const pr = sr * size * (0.45 + rnd() * 0.5);
       const g = x.createRadialGradient(px, py, pr * 0.3, px, py, pr);
-      g.addColorStop(0, "rgba(112, 150, 246, 0.24)");
-      g.addColorStop(1, "rgba(112, 150, 246, 0)");
+      g.addColorStop(0, "rgba(38, 10, 140, 0.3)");
+      g.addColorStop(1, "rgba(38, 10, 140, 0)");
       x.fillStyle = g;
       x.fillRect(px - pr, py - pr, pr * 2, pr * 2);
     }
@@ -67,7 +67,7 @@ function makeMoon(size) {
   for (let i = 0; i < 26; i++) {
     const a = rnd() * TAU;
     const len = size * (0.12 + rnd() * 0.38);
-    x.strokeStyle = `rgba(255, 255, 255, ${0.15 + rnd() * 0.3})`;
+    x.strokeStyle = `rgba(178, 150, 255, ${0.1 + rnd() * 0.22})`;
     x.lineWidth = size * (0.002 + rnd() * 0.006);
     x.beginPath();
     x.moveTo(tx, ty);
@@ -77,16 +77,16 @@ function makeMoon(size) {
 
   // Craters: shaded floor, shadowed upper-left wall, lit lower-right wall
   const crater = (cx, cy, cr) => {
-    x.fillStyle = "rgba(122, 156, 240, 0.28)";
+    x.fillStyle = "rgba(44, 14, 160, 0.32)";
     x.beginPath();
     x.arc(cx, cy, cr, 0, TAU);
     x.fill();
     x.lineWidth = Math.max(1, cr * 0.13);
-    x.strokeStyle = "rgba(66, 100, 220, 0.34)";
+    x.strokeStyle = "rgba(20, 4, 90, 0.5)";
     x.beginPath();
     x.arc(cx, cy, cr, Math.PI * 0.85, Math.PI * 1.65);
     x.stroke();
-    x.strokeStyle = "rgba(255, 255, 255, 0.7)";
+    x.strokeStyle = "rgba(190, 166, 255, 0.6)";
     x.beginPath();
     x.arc(cx, cy, cr, -Math.PI * 0.15, Math.PI * 0.65);
     x.stroke();
@@ -103,11 +103,11 @@ function makeMoon(size) {
   crater(tx, ty, size * 0.032);
   crater(0.35 * size, 0.47 * size, size * 0.024);
 
-  // Roundness: the limb falls off into blue
+  // Roundness: the limb falls off into shadow
   const limb = x.createRadialGradient(r * 1.1, r * 0.9, r * 0.5, r, r, r);
-  limb.addColorStop(0, "rgba(40, 80, 255, 0)");
-  limb.addColorStop(0.7, "rgba(40, 80, 255, 0.08)");
-  limb.addColorStop(1, "rgba(40, 80, 255, 0.42)");
+  limb.addColorStop(0, "rgba(10, 2, 50, 0)");
+  limb.addColorStop(0.7, "rgba(10, 2, 50, 0.22)");
+  limb.addColorStop(1, "rgba(10, 2, 50, 0.7)");
   x.fillStyle = limb;
   x.fillRect(0, 0, size, size);
   return c;
@@ -178,7 +178,7 @@ function makeBolt(x1, y1, x2, y2) {
   return { lines, age: 0 };
 }
 
-export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.44 }) {
+export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.69 }) {
   const canvasRef = useRef(null);
   const redrawRef = useRef(null);
 
@@ -197,8 +197,8 @@ export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.44 }) {
     ).matches;
 
     const moon = makeMoon(window.innerWidth < 768 ? 800 : 1200);
-    const farCloud = makeCloud(11, "96, 138, 255");
-    const nearCloud = makeCloud(29, "10, 26, 150");
+    const farCloud = makeCloud(11, "112, 66, 255");
+    const nearCloud = makeCloud(29, "6, 3, 32");
     const stars = Array.from({ length: 170 }, () => ({
       x: Math.random(),
       y: Math.random(),
@@ -239,13 +239,13 @@ export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.44 }) {
 
     function moonAt(progress) {
       const fall = Math.pow(progress, 2.2);
-      const R0 = Math.min(w, h) * (portrait ? 0.32 : MOON_SIZE);
+      const R0 = Math.min(w, h) * (portrait ? 0.4 : MOON_SIZE);
       const cover = Math.hypot(w, h) * 0.62; // big enough to fill the screen
       return {
         R: lerp(R0, cover, fall),
-        cx: w * lerp(portrait ? 0.5 : 0.79, 0.5, progress) + mouse.x * 10,
-        cy: h * lerp(portrait ? 0.3 : 0.47, 0.5, progress) + mouse.y * 8,
-        // Waxes to full as you get closer
+        cx: w * 0.5 + mouse.x * 10,
+        cy: h * lerp(portrait ? 0.34 : 0.48, 0.5, progress) + mouse.y * 8,
+        // Turns to full as you get closer
         phase: lerp(settingsRef.current.phase, 0.5, smoothstep(0, 0.6, progress)),
       };
     }
@@ -296,8 +296,8 @@ export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.44 }) {
     function strokeElectric(width, alpha) {
       const g = settingsRef.current.glow;
       for (const [mul, a, color] of [
-        [13, 0.1 * g, "#4d8dff"],
-        [5, 0.28 * g, "#7fc4ff"],
+        [13, 0.1 * g, "#3fd99a"],
+        [5, 0.28 * g, "#88f9c0"],
         [1, 1, "#ffffff"],
       ]) {
         ctx.lineWidth = width * mul;
@@ -311,16 +311,21 @@ export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.44 }) {
       const g = ctx.createRadialGradient(
         m.cx, m.cy, m.R * 0.6, m.cx, m.cy, Math.hypot(w, h) * 0.95 + m.R,
       );
-      g.addColorStop(0, "#3d62ff");
-      g.addColorStop(0.28, "#1a35ff");
-      g.addColorStop(0.62, "#0b1bb4");
-      g.addColorStop(1, "#060d4f");
+      g.addColorStop(0, "#7a48ff");
+      g.addColorStop(0.28, "#6331fb");
+      g.addColorStop(0.62, "#3212a8");
+      g.addColorStop(1, "#0d0533");
       ctx.globalAlpha = 1;
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
+      const ground = ctx.createLinearGradient(0, h * 0.5, 0, h);
+      ground.addColorStop(0, "rgba(1, 1, 13, 0)");
+      ground.addColorStop(1, "rgba(1, 1, 13, 0.92)");
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, h * 0.5, w, h * 0.5);
       if (flash > 0) {
         ctx.globalAlpha = clamp(flash * SKY_FLASH * settingsRef.current.glow, 0, 0.3);
-        ctx.fillStyle = "#bfe0ff";
+        ctx.fillStyle = "#c9ffe4";
         ctx.fillRect(0, 0, w, h);
       }
     }
@@ -340,9 +345,9 @@ export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.44 }) {
       const { cx, cy, R } = m;
       const g = settingsRef.current.glow;
       const halo = ctx.createRadialGradient(cx, cy, R * 0.95, cx, cy, R * 2.1);
-      halo.addColorStop(0, "rgba(160, 205, 255, 0.6)");
-      halo.addColorStop(0.25, "rgba(110, 165, 255, 0.24)");
-      halo.addColorStop(1, "rgba(80, 130, 255, 0)");
+      halo.addColorStop(0, "rgba(150, 112, 255, 0.75)");
+      halo.addColorStop(0.25, "rgba(125, 80, 255, 0.3)");
+      halo.addColorStop(1, "rgba(99, 49, 251, 0)");
       ctx.globalAlpha = clamp((0.75 + flash * 0.25) * g, 0, 1);
       ctx.fillStyle = halo;
       ctx.fillRect(cx - R * 2.1, cy - R * 2.1, R * 4.2, R * 4.2);
@@ -350,11 +355,30 @@ export default function MoonStorm({ strikes = 1, glow = 1, phase = 0.44 }) {
       ctx.globalAlpha = 1;
       ctx.drawImage(moon, cx - R, cy - R, R * 2, R * 2);
 
-      // Night side. Several offset passes soften the edge of the shadow
-      for (const off of [0, 0.005, 0.01, 0.015, 0.02, 0.025, 0.03]) {
-        ctx.globalAlpha = 0.27;
-        ctx.fillStyle = "#0b1bb4";
-        ctx.fill(new Path2D(phasePath(cx, cy, R * 1.002, m.phase + off + 0.5)));
+      // Night side. Many offset passes give a long, soft fall into shadow
+      ctx.fillStyle = "#01010d";
+      ctx.globalAlpha = 0.075;
+      for (let i = 0; i < 48; i++) {
+        ctx.fill(
+          new Path2D(
+            phasePath(cx, cy, R * 1.002, 0.5 + Math.max(0.5, m.phase - i * 0.004)),
+          ),
+        );
+      }
+
+      // Mint rim light down the dark side
+      const rim = ctx.createLinearGradient(cx, cy - R, cx, cy + R);
+      rim.addColorStop(0, "rgba(136, 249, 192, 0)");
+      rim.addColorStop(0.3, "rgba(136, 249, 192, 1)");
+      rim.addColorStop(0.75, "rgba(136, 249, 192, 0.8)");
+      rim.addColorStop(1, "rgba(136, 249, 192, 0)");
+      ctx.strokeStyle = rim;
+      for (const [width, a] of [[R * 0.07, 0.1], [R * 0.03, 0.2], [2.2, 1]]) {
+        ctx.lineWidth = width;
+        ctx.globalAlpha = clamp(a * (0.8 + flash * 0.2) * g, 0, 1);
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - width / 2, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
       }
     }
 

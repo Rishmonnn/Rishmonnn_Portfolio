@@ -36,7 +36,7 @@
 .sheet.contact,
 .sheet.footer,
 #loop,
-.card:nth-child(even) {
+.slot:nth-child(even) .card {
   --bg: var(--indigo);
   --fg: #fff;
   --soft: #ece6ff;
@@ -161,6 +161,7 @@ main {
   height: 100%;
 }
 .hero-title {
+  visibility: hidden; /* Cosmos.jsx shows it once the hole is ready */
   position: absolute;
   inset: 0;
   display: flex;
@@ -211,9 +212,8 @@ main {
   color: var(--onyx);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
 }
-.shard .swirl {
-  position: absolute;
-  inset: 0 0 auto;
+.shard .artwork {
+  bottom: auto;
   height: 66%;
   background: var(--indigo);
 }
@@ -238,14 +238,6 @@ main {
   position: absolute;
   inset: 0;
   opacity: 0;
-}
-.swirl {
-  width: 100%;
-  height: 100%;
-  stroke: #fff;
-}
-.swirl .hot {
-  stroke: var(--white);
 }
 
 /* ================= NAVBAR ================= */
@@ -568,11 +560,14 @@ main {
 }
 .stack {
   display: grid;
-  gap: 2rem;
+  gap: 26vh; /* room to read a card before the next one comes up */
+}
+.slot {
+  position: sticky;
+  top: 5rem;
+  z-index: var(--over); /* earlier cards on top, so you see them fall in */
 }
 .card {
-  position: sticky;
-  top: calc(5rem + var(--i) * 14px);
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   min-height: min(68vh, 620px);
@@ -580,7 +575,7 @@ main {
   border-radius: 24px;
   background: var(--bg);
   color: var(--fg);
-  box-shadow: 0 -10px 44px rgba(45, 20, 130, 0.17);
+  box-shadow: 0 14px 50px rgba(45, 20, 130, 0.2);
 }
 .card-art {
   position: relative;
@@ -588,18 +583,14 @@ main {
   overflow: hidden;
   background: var(--indigo);
 }
-.card:nth-child(even) .card-art {
+.slot:nth-child(even) .card .card-art {
   background: var(--onyx);
 }
-.card-art .swirl {
+.artwork {
   position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.card:hover .swirl {
-  transform: rotate(28deg) scale(1.12);
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .card-body {
   display: flex;
@@ -884,6 +875,9 @@ a:hover {
 }
 
 /* ================= TERMINAL AND GRAVITY ================= */
+.navbar {
+  animation: appear 0.8s 0.9s backwards;
+}
 .dock {
   position: fixed;
   bottom: 1.25rem;
@@ -891,7 +885,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  animation: appear 0.5s;
+  animation: appear 0.8s 0.9s backwards;
 }
 @keyframes appear {
   from {
@@ -1025,15 +1019,17 @@ a:hover {
   }
   .card {
     grid-template-columns: minmax(0, 1fr);
-    top: calc(4rem + var(--i) * 10px);
+  }
+  .slot {
+    top: 4.25rem;
   }
   /* Stacked one above the other, so every card is indigo over onyx */
-  .card:nth-child(even) {
+  .slot:nth-child(even) .card {
     --bg: var(--onyx);
     --soft: #c9c2ec;
     --line: rgba(160, 135, 255, 0.34);
   }
-  .card:nth-child(even) .card-art {
+  .slot:nth-child(even) .card .card-art {
     background: var(--indigo);
   }
   .shard {
@@ -1081,6 +1077,9 @@ a:hover {
   }
   #loop {
     display: none;
+  }
+  .slot {
+    z-index: auto;
   }
   .reveal,
   .statement span {

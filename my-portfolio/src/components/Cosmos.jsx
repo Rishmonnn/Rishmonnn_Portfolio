@@ -1,9 +1,20 @@
 import { useEffect, useRef } from "react";
 import { createEngine } from "../cosmos/engine";
-import { clamp, corePoint, deepShot, journeyShot, ramp, swallow } from "../cosmos/director";
+import {
+  INTRO,
+  clamp,
+  corePoint,
+  deepShot,
+  hole,
+  introShot,
+  introWord,
+  journeyShot,
+  ramp,
+  swallow,
+} from "../cosmos/director";
 import projects from "../data/projects";
 import skills from "../data/skills";
-import Swirl from "./Swirl";
+import Artwork from "./Artwork";
 
 const HEADLINE = [
   ["Richmond", "Ajias", "builds"],
@@ -13,7 +24,7 @@ const HEADLINE = [
 
 // What falls in once you're through: projects, with skills between them
 const DEBRIS = projects.slice(0, 5).flatMap((project, i) => [
-  { key: `p${project.id}`, project, seed: i + 1 },
+  { key: `p${project.id}`, project },
   ...(skills[i] ? [{ key: skills[i].name, word: skills[i].name }] : []),
 ]);
 
@@ -64,6 +75,9 @@ export default function Cosmos({ settings }) {
     let rot = 0;
     let last = performance.now();
     let raf = 0;
+    // Seconds into the entrance. Skipped when you arrive further down the page
+    let intro = still || window.scrollY > 40 || window.location.hash ? INTRO.end : 0;
+    let fontsReady = false;
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 
     function measure() {
@@ -100,14 +114,17 @@ export default function Cosmos({ settings }) {
       if (!visible) return; // covered by paper, nothing to draw
 
       const { speed, pull, trail } = settingsRef.current;
-      const rush = inJourney ? 1 + 5 * ramp(0.05, 0.45, p) : 1;
+      let rush = inJourney ? 1 + 5 * ramp(0.05, 0.45, p) : 1;
+      const entering = intro < INTRO.end;
+      if (entering) rush += 9 * (1 - ramp(0.3, 2.4, intro));
       flow = (flow + dt * 0.011 * speed * rush) % 1;
       rot += dt * 0.05 * speed * rush;
 
       // journeyShot(0) is both the top of the page and the end of the loop
-      const shot = inDeep
+      let shot = inDeep
         ? deepShot(clamp((y - marks.deepTop) / (marks.deepEnd - marks.deepTop)))
         : journeyShot(inLoop ? 0 : p, portrait);
+      if (entering) shot = introShot(shot, intro);
       shot.x += mouse.x * 0.02;
       shot.y -= mouse.y * 0.02;
       shot.pull *= pull;
@@ -117,6 +134,8 @@ export default function Cosmos({ settings }) {
 
       const cx = ((core.coreX + 1) / 2) * w;
       const cy = ((1 - core.coreY) / 2) * h;
+      hole.x = cx;
+      hole.y = cy;
 
       // The headline goes in at the start and comes back out at the end
       const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : clamp(p / 0.24);
@@ -128,7 +147,8 @@ export default function Cosmos({ settings }) {
           const dy = rest[i].y - cy;
           const wait = clamp(Math.hypot(dx, dy) / reach) * 0.45; // nearest goes first
           const t = clamp((eaten - wait) / 0.55);
-          swallow(el, dx, dy, t * t * (3 - 2 * t), 2.6);
+          const scrolled = t * t * (3 - 2 * t);
+          swallow(el, dx, dy, entering ? Math.max(scrolled, introWord(i, intro)) : scrolled, 2.6);
         });
       }
 
@@ -175,6 +195,8 @@ export default function Cosmos({ settings }) {
       const target = window.scrollY;
       y += (target - y) * (1 - Math.pow(0.0015, dt));
       if (Math.abs(target - y) < 0.4) y = target;
+      // Wait for the font, or the words would land in the wrong places
+      if (intro < INTRO.end && (fontsReady || intro < INTRO.first - 0.1)) intro += dt;
       mouse.x += (mouse.tx - mouse.x) * 0.05;
       mouse.y += (mouse.ty - mouse.y) * 0.05;
       render(dt);
@@ -206,7 +228,13 @@ export default function Cosmos({ settings }) {
     const observer = new ResizeObserver(onLayout);
     observer.observe(document.body);
     observer.observe(stage);
-    document.fonts?.ready.then(onLayout);
+    const ready = () => {
+      if (fontsReady) return;
+      fontsReady = true;
+      onLayout();
+    };
+    document.fonts?.ready.then(ready);
+    const giveUp = setTimeout(ready, 1500);
 
     if (still) {
       paintStill();
@@ -218,6 +246,7 @@ export default function Cosmos({ settings }) {
 
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(giveUp);
       observer.disconnect();
       window.removeEventListener("scroll", paintStill);
       window.removeEventListener("pointermove", onPointer);
@@ -244,10 +273,10 @@ export default function Cosmos({ settings }) {
       </div>
 
       <div className="debris" aria-hidden="true">
-        {DEBRIS.map(({ key, project, word, seed }) =>
+        {DEBRIS.map(({ key, project, word }) =>
           project ? (
             <div data-debris className="shard" key={key}>
-              <Swirl seed={seed} count={90} />
+              <Artwork kind={project.art} still />
               <span>{project.category}</span>
               <b>{project.title}</b>
             </div>

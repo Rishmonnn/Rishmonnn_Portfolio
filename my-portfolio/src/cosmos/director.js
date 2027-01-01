@@ -47,6 +47,32 @@ export const deepShot = (t) => ({
   pitch: lerp(1.25, 0.8, t),
 });
 
+/*
+ * The entrance, by the clock instead of the scroll position. Points of light
+ * stretch into trails, the disc dips, and the hole throws the headline out.
+ * It ends on exactly the same picture as journeyShot(0).
+ */
+export const INTRO = { first: 0.75, gap: 0.085, flight: 0.85, end: 2.7 };
+
+export function introShot(shot, seconds) {
+  const wake = ramp(0, 1.1, seconds);
+  const heave = Math.sin(clamp((seconds - 0.45) / 1.7) * Math.PI) ** 2;
+  return {
+    ...shot,
+    dim: shot.dim * wake,
+    trail: shot.trail * lerp(0.03, 1, ramp(0.15, 1.5, seconds)),
+    dist: shot.dist + 1.1 * (1 - ramp(0, 2.2, seconds)),
+    pull: shot.pull + 0.42 * heave,
+    glow: shot.glow + 0.5 * heave,
+  };
+}
+
+// How deep in the hole word number i still is: 1 inside, 0 in its place
+export function introWord(i, seconds) {
+  const t = clamp((seconds - INTRO.first - i * INTRO.gap) / INTRO.flight);
+  return Math.pow(1 - t, 3);
+}
+
 /* Where the mouth of the funnel lands on screen. Everything falls to here. */
 export function corePoint(shot, zoom) {
   const depth = -shot.pull - shot.lift;
@@ -57,14 +83,20 @@ export function corePoint(shot, zoom) {
   };
 }
 
+/* Where the hole is right now, in pixels. Cosmos.jsx keeps it up to date. */
+export const hole = { x: 0, y: 0 };
+
 /* Anything swallowed follows the same path: round and in, shrinking. */
-export function swallow(el, dx, dy, t, turn) {
+export function swallow(el, dx, dy, t, turn, tilt = "") {
   const keep = Math.pow(1 - t, 1.35);
   const ang = turn * t * t;
   const c = Math.cos(ang) * keep;
   const s = Math.sin(ang) * keep;
   const x = dx * c - dy * s;
   const y = dx * s + dy * c;
-  el.style.transform = `translate(${x - dx}px, ${y - dy}px) rotate(${ang}rad) scale(${keep})`;
+  el.style.transform = 
+    `translate(${x - dx}px, ${y - dy}px) ` +
+    (tilt && "perspective(1500px) ") + // after the move, so distance doesn't bend it
+    `rotate(${ang}rad) scale(${keep}) ${tilt}`;
   el.style.opacity = 1 - ramp(0.82, 0.98, t);
 }

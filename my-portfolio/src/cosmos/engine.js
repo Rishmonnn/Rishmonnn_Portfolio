@@ -16,7 +16,7 @@ const PALETTE = {
 };
 
 const SPIRAL = `
-  uniform float uFlow, uRot, uPull, uPitch, uDist, uLift, uTrail, uArms, uZoom;
+  uniform float uFlow, uRot, uPull, uPitch, uRoll, uDist, uLift, uTrail, uArms, uZoom;
   uniform vec2 uRes, uCore;
   const float RMIN = 0.05;
   const float SPAN = 4.25;   // log(outer radius / inner radius)
@@ -31,7 +31,8 @@ const SPIRAL = `
     float z = uDist - (p.y * s + p.z * c);
     float y = p.y * c - p.z * s;
     float a = uRes.x / uRes.y;
-    return vec4(uZoom * p.x / a + uCore.x * z, uZoom * y + uCore.y * z, 0.0, z);
+    vec2 q = mat2(cos(uRoll), sin(uRoll), -sin(uRoll), cos(uRoll)) * vec2(p.x, y);
+    return vec4(uZoom * q.x / a + uCore.x * z, uZoom * q.y + uCore.y * z, 0.0, z);
   }
 `;
 
@@ -54,14 +55,14 @@ const STREAK_VS = `#version 300 es
     vec4 b = project(logr + (back + e) / WIND, ang - back - e, aSeed.z);
     vec2 dir = (a.xy / a.w - b.xy / b.w) * uRes;
     vec2 n = normalize(vec2(-dir.y, dir.x) + 1e-5);
-    float px = (0.42 + aSeed.w * aSeed.w * 0.75) * clamp(2.2 / a.w, 0.6, 2.2) * uDpr;
+    float px = (0.42 + aSeed.w * aSeed.w * 0.75) * clamp(2.2 / a.w, 0.6, 3.2) * uDpr;
     a.xy += n * aCorner.y * px / uRes * 2.0 * a.w;
     gl_Position = a;
     float arm = 0.5 + 0.5 * cos(5.0 * (ang - uRot + logr * (WIND + 1.5)) );
     vA = smoothstep(0.0, 0.06, life) * smoothstep(1.0, 0.84, life)
        * (0.12 + 0.88 * pow(aSeed.w, 3.0))
        * mix(1.0, 0.08 + 1.5 * arm * arm, uArms)
-       * pow(aCorner.x, 1.4) * smoothstep(0.02, 0.35, a.w) * uDim;
+       * pow(aCorner.x, 1.4) * smoothstep(0.02, 0.16, a.w) * uDim;
     vSide = aCorner.y;
     vTint = aMore.y;
   }`;
@@ -76,6 +77,38 @@ const STREAK_FS = `#version 300 es
     vec3 c = mix(${PALETTE.indigo} * 1.3, ${PALETTE.pale}, smoothstep(0.4, 0.95, vTint));
     if (vTint < 0.16) c = ${PALETTE.white};
     o = vec4(c, vA * edge);
+  }`;
+
+// Loose dust drifting with the trails, above and below them. Close to the
+// camera each grain turns into a large soft dot, like a lens out of focus.
+const DUST_VS = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec4 aSeed;    // life, angle, height, size
+  uniform float uDpr, uDust;
+  out float vA; out float vTint;
+  ${SPIRAL}
+  void main() {
+    float life = fract(aSeed.x + uFlow);
+    float logr = SPAN * pow(1.0 - life, 0.62);
+    float h = aSeed.z * abs(aSeed.z);
+    vec4 a = project(logr, aSeed.y + uRot - logr * WIND, h * 0.5);
+    gl_Position = a;
+    float size = (0.0016 + 0.0034 * aSeed.w * aSeed.w) * uRes.y / max(a.w, 0.05);
+    float most = 26.0 * uDpr, least = 1.3 * uDpr;
+    gl_PointSize = clamp(size, least, most) + uDpr;
+    // The bigger it looks, the fainter, and grains too small to draw dim too
+    vA = uDust * min(size / least, 1.0) * (0.06 + 0.94 / (1.0 + pow(size / (8.0 * uDpr), 2.0)))
+       * smoothstep(0.0, 0.08, life) * (1.0 - smoothstep(0.9, 1.0, life)) * smoothstep(0.04, 0.2, a.w);
+    vTint = fract(aSeed.w * 7.0);
+  }`;
+
+const DUST_FS = `#version 300 es
+  precision mediump float;
+  in float vA; in float vTint; out vec4 o;
+  void main() {
+    float r = length(gl_PointCoord - 0.5) * 2.0;
+    vec3 c = vTint < 0.45 ? ${PALETTE.white} : mix(${PALETTE.pale}, ${PALETTE.indigo} * 1.3, step(0.8, vTint));
+    o = vec4(c, vA * (1.0 - smoothstep(0.35, 1.0, r)));
   }`;
 
 const QUAD_VS = `#version 300 es
@@ -140,7 +173,7 @@ const CLOUD_FS = `#version 300 es
   precision highp float;
   in vec2 v; out vec4 o;
   uniform vec2 uRes, uCore;
-  uniform float uPitch, uDist, uLift, uZoom, uTurn, uTwist, uPixel, uTile;
+  uniform float uPitch, uRoll, uDist, uLift, uZoom, uTurn, uTwist, uPixel, uTile;
   uniform mediump sampler3D uPattern;
   // The layer floats LOW above the camera, so the view never ends up inside it
   const float LOW = 0.48, DEEP = 0.9, STEPS = 14.0;
@@ -159,6 +192,7 @@ const CLOUD_FS = `#version 300 es
   void main() {
     o = vec4(0.0);
     vec2 at = (v - uCore) / uZoom * vec2(uRes.x / uRes.y, 1.0);
+    at = mat2(cos(uRoll), -sin(uRoll), sin(uRoll), cos(uRoll)) * at;
     float s = sin(uPitch), c = cos(uPitch);
     vec3 eye = vec3(0.0, uDist * s + uLift, uDist * c);
     vec3 dir = vec3(at.x, at.y * c - s, -at.y * s - c);
@@ -207,12 +241,12 @@ const SOFTEN_FS = `#version 300 es
 
 const SKY_FS = `#version 300 es
   precision highp float;
-  in vec2 v; out vec4 o; uniform vec2 uRes; uniform float uDpr, uCloud; uniform sampler2D uClouds;
+  in vec2 v; out vec4 o; uniform vec2 uRes; uniform float uDpr, uCloud, uStars; uniform sampler2D uClouds;
   ${HASH}  void main() {
     vec3 c = mix(vec3(0.07, 0.035, 0.2), ${PALETTE.onyx}, smoothstep(-1.0, 0.3, v.y));
-    vec2 cell = floor(gl_FragCoord.xy / (3.0 * uDpr));
-    float h = hash(cell);
-    c += step(0.9988, h) * (0.12 + 0.5 * hash(cell + 7.0));
+    vec2 spot = gl_FragCoord.xy / (3.0 * uDpr), cell = floor(spot);
+    float round = 1.0 - smoothstep(0.15, 0.5, length(spot - cell - 0.5));
+    c += step(0.9988, hash(cell)) * (0.2 + 0.8 * hash(cell + 7.0)) * round * uStars;
     vec4 cloud = texture(uClouds, v * 0.5 + 0.5);
     c = c * (1.0 - cloud.a * uCloud) + cloud.rgb * uCloud;
     c += (hash(gl_FragCoord.xy) - 0.5) * 0.012; // dither, so the gradient doesn't band
@@ -221,16 +255,21 @@ const SKY_FS = `#version 300 es
 
 const GLOW_FS = `#version 300 es
   precision highp float;
-  in vec2 v; out vec4 o; uniform vec2 uRes, uGlowAt; uniform float uGlow, uFlash;
+  in vec2 v; out vec4 o; uniform vec2 uRes, uGlowAt; uniform float uGlow, uNear, uFlash;
   void main() {
     vec2 d = (v - uGlowAt) * vec2(uRes.x / uRes.y, 1.0);
     float r = length(d);
-    float g = uGlow * (0.05 / (r * r * 6.0 + 0.05) + uGlow * 0.5 * exp(-r * 2.2));
-    // The flash opens from the core outwards, so it never greys the whole screen
-    float open = smoothstep(r * 0.6, r * 0.6 + 0.7, uFlash * 2.6);
-    float a = max(1.0 - exp(-g * 1.4), open);
-    // Indigo where it thins out, or white over onyx turns grey
-    o = vec4(mix(${PALETTE.indigo}, ${PALETTE.white}, smoothstep(0.05, 0.85, a)), a);
+    float q = r / uNear; // it is a place down there, so it grows as you get closer
+    float g = uGlow * (0.05 / (q * q * 6.0 + 0.05) + uGlow * 0.3 * exp(-q * 2.2));
+    // The flash opens from the core outwards, and covers the corners at 1
+    float far = length(vec2(uRes.x / uRes.y, 1.0) + abs(uGlowAt)), edge = 0.5 + 2.4 * uFlash;
+    float reach = uFlash * (far + edge);
+    float open = uFlash > 0.0 ? 1.0 - smoothstep(reach - edge, reach, r) : 0.0;
+    open = pow(open, 1.9);
+    float a = 1.0 - (1.0 - open) * exp(-g * 1.4);
+    // White thins out through lilac to indigo, or it would turn grey over onyx
+    vec3 c = mix(${PALETTE.indigo}, ${PALETTE.pale}, smoothstep(0.15, 0.8, a));
+    o = vec4(mix(c, ${PALETTE.white}, smoothstep(0.78, 1.0, a)), a);
   }`;
 
 function program(gl, vs, fs) {
@@ -254,14 +293,15 @@ function program(gl, vs, fs) {
   return { p, at };
 }
 
-const SEGMENTS = 10;
+const SEGMENTS = 16;
 const CLOUD_SCALE = 0.45; // of the size on the page
 
-export function createEngine(canvas, count) {
+export function createEngine(canvas, count, grains) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) return null; // the CSS background behind the canvas shows instead
 
   const streak = program(gl, STREAK_VS, STREAK_FS);
+  const dust = program(gl, DUST_VS, DUST_FS);
   const pattern = program(gl, QUAD_VS, PATTERN_FS);
   const clouds = program(gl, QUAD_VS, CLOUD_FS);
   const soften = program(gl, QUAD_VS, SOFTEN_FS);
@@ -298,6 +338,14 @@ export function createEngine(canvas, count) {
     gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 24, offset);
     gl.vertexAttribDivisor(loc, 1);
   }
+
+  const specks = gl.createVertexArray();
+  gl.bindVertexArray(specks);
+  buffer(Array.from({ length: grains }, () => [
+    Math.random(), Math.random() * Math.PI * 2, Math.random() * 2 - 1, Math.random(),
+  ]).flat());
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
   const quad = gl.createVertexArray();
   gl.bindVertexArray(quad);
@@ -374,7 +422,7 @@ export function createEngine(canvas, count) {
         gl.uniform2f(clouds.at.uRes, w, h);
         gl.uniform2f(clouds.at.uCore, s.x, s.y);
         for (const [name, value] of [
-          ["uPitch", s.pitch], ["uDist", s.dist], ["uLift", s.lift], ["uZoom", s.zoom],
+          ["uPitch", s.pitch], ["uRoll", s.roll], ["uDist", s.dist], ["uLift", s.lift], ["uZoom", s.zoom],
           ["uTurn", s.rot * 0.32], ["uTwist", s.twist],
           ["uPixel", 2 / (ch * s.zoom)],
           ["uTile", w < h ? 0.36 : 0.225], // smaller clouds where less sky fits
@@ -396,21 +444,29 @@ export function createEngine(canvas, count) {
       gl.uniform2f(sky.at.uRes, w, h);
       gl.uniform1f(sky.at.uDpr, dpr);
       gl.uniform1f(sky.at.uCloud, s.cloud);
+      // Looking down the funnel there is no sky to have stars in
+      gl.uniform1f(sky.at.uStars, Math.min(Math.max(1.5 - Math.abs(s.pitch + s.lift) * 1.2, 0), 1));
       gl.bindVertexArray(quad);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      for (const { p, at } of [streak, dust]) {
+        gl.useProgram(p);
+        gl.uniform2f(at.uRes, w, h);
+        gl.uniform2f(at.uCore, s.x, s.y);
+        for (const [name, value] of [
+          ["uFlow", s.flow], ["uRot", s.rot], ["uPull", s.pull], ["uPitch", s.pitch], ["uRoll", s.roll],
+          ["uDist", s.dist], ["uLift", s.lift], ["uTrail", s.trail], ["uArms", s.arms],
+          ["uZoom", s.zoom], ["uDpr", dpr], ["uDim", s.dim], ["uDust", s.dust],
+        ]) if (at[name]) gl.uniform1f(at[name], value);
+      }
       gl.useProgram(streak.p);
-      gl.uniform2f(streak.at.uRes, w, h);
-      gl.uniform2f(streak.at.uCore, s.x, s.y);
-      for (const [name, value] of [
-        ["uFlow", s.flow], ["uRot", s.rot], ["uPull", s.pull], ["uPitch", s.pitch],
-        ["uDist", s.dist], ["uLift", s.lift], ["uTrail", s.trail], ["uArms", s.arms],
-        ["uZoom", s.zoom], ["uDpr", dpr], ["uDim", s.dim],
-      ]) gl.uniform1f(streak.at[name], value);
       gl.bindVertexArray(trails);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, count);
+      gl.useProgram(dust.p);
+      gl.bindVertexArray(specks);
+      gl.drawArrays(gl.POINTS, 0, grains);
 
       if (s.glow > 0.001 || s.flash > 0.001) {
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -418,6 +474,7 @@ export function createEngine(canvas, count) {
         gl.uniform2f(glow.at.uRes, w, h);
         gl.uniform2f(glow.at.uGlowAt, s.coreX, s.coreY);
         gl.uniform1f(glow.at.uGlow, s.glow);
+        gl.uniform1f(glow.at.uNear, s.near);
         gl.uniform1f(glow.at.uFlash, s.flash);
         gl.bindVertexArray(quad);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

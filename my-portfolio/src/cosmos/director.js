@@ -1,11 +1,12 @@
 /*
  * Turns scroll position into a picture.
  *
- *   journey 0.00 - 0.22  the headline is swallowed, word by word
- *   journey 0.18 - 0.46  the disc sinks into a funnel and the core ignites
- *   journey 0.46 - 0.52  through the flash
- *   journey 0.50 - 0.90  inside: projects spiral into the centre
- *   journey 0.88 - 1.00  light opens from the centre and becomes the page
+ *   journey 0.00 - 0.17  the headline is swallowed, word by word
+ *   journey 0.04 - 0.22  down to the disc, skimming through its dust
+ *   journey 0.22 - 0.45  over the rim, tipping into the funnel
+ *   journey 0.45 - 0.60  down the funnel, until the light fills the view
+ *   journey 0.60 - 0.93  inside: projects spiral into the centre
+ *   journey 0.93 - 1.00  light opens from the centre and becomes the page
  *   loop    0.00 - 1.00  the hole opens in the page, back to journey 0
  */
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -16,30 +17,66 @@ export const ramp = (a, b, v) => {
 };
 
 // Each shot is a camera and a mood. x, y place the hole on screen (-1 to 1)
-// cloud is how much sky there is, twist how far it is wound around the hole
-const REST = { x: 0.34, y: -0.3, pitch: 0.27, dist: 2.5, lift: 0, pull: 0.1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85, cloud: 1, twist: 0.5 };
-const PLUNGE = { x: 0, y: -0.05, pitch: 0.52, dist: 2.0, lift: -0.35, pull: 1.15, trail: 0.85, arms: 0, glow: 1.5, flash: 0, dim: 1.05, cloud: 0, twist: 3.4 };
-const INSIDE = { x: 0, y: 0, pitch: 1.5, dist: 2.7, lift: 0, pull: 0.55, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 1.3, cloud: 0, twist: 3.4 };
-const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, dist: 2.3, lift: 0, pull: 0.5, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75, cloud: 0, twist: 1.5 };
+// pitch looks down, roll tips the horizon, lift below 0 goes down the funnel
+// sink is how far down the funnel the light sits: 1 the mouth, 2 the bottom
+// dust and cloud are how much there is of each, twist winds the clouds up
+const REST = { x: 0.34, y: -0.3, pitch: 0.27, roll: 0, dist: 2.5, lift: 0, pull: 0.1, sink: 1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85, dust: 0.3, cloud: 1, twist: 0.5 };
+const SKIM = { x: 0.16, y: -0.12, pitch: 0.12, roll: -0.2, dist: 1.25, lift: 0, pull: 0.3, sink: 1, trail: 0.6, arms: 0, glow: 0.05, flash: 0, dim: 0.9, dust: 1, cloud: 0.8, twist: 0.9 };
+const RIM = { x: 0, y: 0.12, pitch: 0.66, roll: -0.34, dist: 1.35, lift: -0.1, pull: 0.95, sink: 1.5, trail: 0.7, arms: 0, glow: 0.35, flash: 0, dim: 0.9, dust: 1, cloud: 0, twist: 2 };
+const FUNNEL = { x: 0, y: 0, pitch: 1.2, roll: -0.7, dist: 1.05, lift: -0.75, pull: 1.15, sink: 2, trail: 0.75, arms: 0, glow: 0.75, flash: 0, dim: 0.95, dust: 1, cloud: 0, twist: 2 };
+const LIGHT = { x: 0, y: 0, pitch: 1.5, roll: -1.3, dist: 0.7, lift: -2.3, pull: 1.15, sink: 2, trail: 0.8, arms: 0, glow: 1.5, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
+const INSIDE = { x: 0, y: 0, pitch: 1.5, roll: 0, dist: 2.7, lift: 0, pull: 0.55, sink: 1, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 1.3, dust: 0.5, cloud: 0, twist: 2 };
+const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, roll: 0, dist: 2.3, lift: 0, pull: 0.5, sink: 1, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75, dust: 0.35, cloud: 0, twist: 1.5 };
 
-const mix = (a, b, t) =>
-  Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
+// The flight: where the camera is at which point of the journey
+const FLIGHT = [[0.04, REST], [0.22, SKIM], [0.34, RIM], [0.45, FUNNEL], [0.6, LIGHT]];
+const ENTER = FLIGHT[FLIGHT.length - 1][0]; // behind the flash, the scene changes here
+
+// A smooth curve through the stops: it never pauses at one or swings past it
+function along(stops, p) {
+  const at = (i) => stops[clamp(i, 0, stops.length - 1)];
+  const i = clamp(stops.findLastIndex(([start]) => p >= start), 0, stops.length - 2);
+  const [from, a] = at(i);
+  const [to, b] = at(i + 1);
+  const t = clamp((p - from) / (to - from));
+  const slope = (k, n) => (at(n + 1)[1][k] - at(n)[1][k]) / (at(n + 1)[0] - at(n)[0] || 1);
+  const lean = (k, n) => {
+    const before = slope(k, n - 1);
+    const after = slope(k, n);
+    return before * after > 0 ? (2 * before * after) / (before + after) : 0;
+  };
+  return Object.fromEntries(Object.keys(a).map((k) => {
+    const span = to - from;
+    const rest = (1 + 2 * t) * (1 - t) ** 2 * a[k] + t * t * (3 - 2 * t) * b[k];
+    return [k, rest + span * (t * (1 - t) ** 2 * lean(k, i) - t * t * (1 - t) * lean(k, i + 1))];
+  }));
+}
 
 export function journeyShot(p, portrait) {
-  const rest = portrait ? { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1, dim: 1.3 } : REST;
-  if (p < 0.5) {
-    const shot = mix(rest, PLUNGE, ramp(0.1, 0.46, p));
-    shot.glow = lerp(rest.glow, 1.5, Math.pow(ramp(0.2, 0.48, p), 2.5));
-    shot.flash = ramp(0.42, 0.49, p);
+  if (p < ENTER) {
+    const tall = { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1, dim: 1.3 };
+    const shot = along(portrait ? [[FLIGHT[0][0], tall], ...FLIGHT.slice(1)] : FLIGHT, p);
+    shot.flash = clamp((p - 0.48) / (ENTER - 0.48 - 0.005)) ** 1.7;
     return shot;
   }
-  const t = ramp(0.5, 1, p);
+  const t = ramp(ENTER, 1, p);
   return {
     ...INSIDE,
     dist: lerp(3.0, 1.7, t),
-    glow: lerp(0.05, 0.9, ramp(0.8, 0.95, p)),
-    flash: 1 - ramp(0.5, 0.56, p),
+    glow: lerp(0.05, 0.9, ramp(0.86, 0.96, p)),
+    flash: (1 - clamp((p - ENTER - 0.005) / 0.13)) ** 1.4,
   };
+}
+
+/*
+ * The picture follows the scroll position, but only so fast: however hard you
+ * scroll, the flight stays a flight and the light takes its time.
+ */
+export function follow(shown, p, dt) {
+  const slow = ramp(0.44, 0.48, shown) * (1 - ramp(0.7, 0.75, shown));
+  const leaving = 1 + 0.4 * ramp(0.95, 1, p); // the next section is already arriving
+  const step = lerp(0.3, 0.085, slow) * leaving * dt;
+  return shown + clamp(p - shown, -step, step);
 }
 
 export const deepShot = (t) => ({
@@ -75,13 +112,15 @@ export function introWord(i, seconds) {
   return Math.pow(1 - t, 3);
 }
 
-/* Where the mouth of the funnel lands on screen. Everything falls to here. */
-export function corePoint(shot, zoom) {
-  const depth = -shot.pull - shot.lift;
-  const z = shot.dist - depth * Math.sin(shot.pitch);
+/* Where the light in the funnel lands on screen. Everything falls to here. */
+export function corePoint(shot, zoom, aspect) {
+  const depth = -shot.pull * shot.sink - shot.lift;
+  const z = Math.max(shot.dist - depth * Math.sin(shot.pitch), 0.2);
+  const up = (zoom * depth * Math.cos(shot.pitch)) / z;
   return {
-    coreX: shot.x,
-    coreY: shot.y + (zoom * depth * Math.cos(shot.pitch)) / z,
+    coreX: shot.x - (up * Math.sin(shot.roll)) / aspect,
+    coreY: shot.y + up * Math.cos(shot.roll),
+    near: REST.dist / z, // how big it looks: 1 from the opening shot
   };
 }
 

@@ -5,6 +5,7 @@ import {
   clamp,
   corePoint,
   deepShot,
+  follow,
   hole,
   introShot,
   introWord,
@@ -60,7 +61,8 @@ export default function Cosmos({ settings }) {
 
     let engine = null;
     try {
-      engine = createEngine(canvasRef.current, window.innerWidth < 768 ? 4200 : 10000);
+      engine = createEngine(canvasRef.current, window.innerWidth < 768 ? 4200 : 10000,
+        window.innerWidth < 768 ? 6000 : 18000);
     } catch (error) {
       console.warn("The background could not start:", error);
     }
@@ -71,6 +73,7 @@ export default function Cosmos({ settings }) {
     let marks = { journey: 1, deepTop: 0, deepEnd: 0, loopTop: 0, loopEnd: 1 };
     let rest = [];
     let y = window.scrollY; // smoothed scroll position
+    let shown = null; // how far along the journey the picture is
     let flow = Math.random();
     let rot = 0;
     let last = performance.now();
@@ -104,17 +107,22 @@ export default function Cosmos({ settings }) {
     const inLoopRange = () => marks.loopTop < Infinity;
 
     function render(dt) {
-      const p = still ? 0 : clamp(y / marks.journey);
       const q = inLoopRange() ? clamp((y - marks.loopTop) / (marks.loopEnd - marks.loopTop)) : 0;
       const inLoop = y > marks.loopTop - h;
       const inDeep = y > marks.deepTop && y < marks.deepEnd;
       const inJourney = y < marks.journey + h;
       const visible = inJourney || inDeep || inLoop;
       stage.style.visibility = visible ? "visible" : "hidden";
+      const reached = still ? 0 : clamp(y / marks.journey);
+      // The end of the loop is the start of the journey
+      if (inLoop) shown = 0;
+      else if (!inJourney || shown === null) shown = reached;
+      else shown = follow(shown, reached, dt);
+      const p = shown;
       if (!visible) return; // covered by paper, nothing to draw
 
       const { speed, pull, trail } = settingsRef.current;
-      let rush = inJourney ? 1 + 5 * ramp(0.05, 0.45, p) : 1;
+      let rush = inJourney ? 1 + 5 * ramp(0.04, 0.5, p) : 1;
       const entering = intro < INTRO.end;
       if (entering) rush += 9 * (1 - ramp(0.3, 2.4, intro));
       flow = (flow + dt * 0.011 * speed * rush) % 1;
@@ -128,8 +136,9 @@ export default function Cosmos({ settings }) {
       shot.x += mouse.x * 0.02;
       shot.y -= mouse.y * 0.02;
       shot.pull *= pull;
+      shot.lift *= pull; // a deeper funnel is a longer way down
       shot.trail *= trail;
-      const core = corePoint(shot, ZOOM);
+      const core = corePoint(shot, ZOOM, w / h);
       engine?.draw({ ...shot, ...core, flow, rot, zoom: ZOOM });
 
       const cx = ((core.coreX + 1) / 2) * w;
@@ -138,7 +147,7 @@ export default function Cosmos({ settings }) {
       hole.y = cy;
 
       // The headline goes in at the start and comes back out at the end
-      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : clamp(p / 0.24);
+      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : clamp(p / 0.17);
       title.style.visibility = eaten < 1 ? "visible" : "hidden";
       if (eaten < 1) {
         const reach = Math.hypot(w, h) * 0.6;
@@ -152,11 +161,11 @@ export default function Cosmos({ settings }) {
         });
       }
 
-      const falling = !inDeep && !inLoop && p > 0.5 && p < 0.95;
+      const falling = !inDeep && !inLoop && p > 0.6 && p < 0.96;
       const size = Math.hypot(w, h) * 0.62;
       debris.forEach((el, i) => {
-        const start = 0.5 + (i / debris.length) * 0.23;
-        const t = clamp((p - start) / 0.2);
+        const start = 0.66 + (i / debris.length) * 0.14;
+        const t = clamp((p - start) / 0.16);
         const on = falling && t > 0 && t < 1;
         el.style.visibility = on ? "visible" : "hidden";
         if (!on) return;
@@ -171,7 +180,7 @@ export default function Cosmos({ settings }) {
       });
 
       // Light opening from the centre until it is the page
-      const open = inLoop || inDeep ? 0 : ramp(0.89, 1, p);
+      const open = inLoop || inDeep ? 0 : ramp(0.93, 1, p);
       iris.style.opacity = open > 0 ? 1 : 0;
       if (open > 0) {
         const r = open * open * Math.hypot(w, h) * 0.62;

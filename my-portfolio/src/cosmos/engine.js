@@ -82,9 +82,7 @@ const QUAD_VS = `#version 300 es
   layout(location=0) in vec2 p; out vec2 v;
   void main() { v = p; gl_Position = vec4(p, 0.0, 1.0); }`;
 
-const SKY_FS = `#version 300 es
-  precision highp float;
-  in vec2 v; out vec4 o; uniform vec2 uRes; uniform float uDpr;
+const HASH = `
   // Integer hash: the usual sin() one lines the stars up in visible rows
   float hash(vec2 p) {
     uvec2 q = uvec2(p) * uvec2(1597334677u, 3812015801u);
@@ -92,11 +90,131 @@ const SKY_FS = `#version 300 es
     n = (n ^ (n >> 15)) * 2246822519u;
     return float((n ^ (n >> 13)) >> 8) / 16777216.0;
   }
+`;
+
+// The cloud pattern: a cube of it, drawn once, slice by slice, that repeats
+// without a seam. Red is the broad shapes, green the round puffs on them.
+const PATTERN_FS = `#version 300 es
+  precision highp float;
+  in vec2 v; out vec4 o; uniform float uSlice;
+  ${HASH}
+  float at(vec3 cell, float period, float salt) {
+    cell = mod(cell, period);
+    return hash(vec2(cell.x + cell.z * 64.0, cell.y + salt * 64.0));
+  }
+  float noise(vec3 p, float n) {
+    vec3 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    vec2 e = vec2(0.0, 1.0);
+    return mix(
+      mix(mix(at(i, n, n), at(i + e.yxx, n, n), f.x), mix(at(i + e.xyx, n, n), at(i + e.yyx, n, n), f.x), f.y),
+      mix(mix(at(i + e.xxy, n, n), at(i + e.yxy, n, n), f.x), mix(at(i + e.xyy, n, n), at(i + e.yyy, n, n), f.x), f.y),
+      f.z);
+  }
+  // 1 at the middle of each puff, falling away to the gaps between them
+  float puff(vec3 p, float n) {
+    vec3 i = floor(p), f = fract(p);
+    float d = 1.0;
+    for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec3 g = vec3(x, y, z);
+      vec3 c = g + vec3(at(i + g, n, n + 1.0), at(i + g, n, n + 2.0), at(i + g, n, n + 3.0)) - f;
+      d = min(d, dot(c, c));
+    }
+    return 1.0 - sqrt(d);
+  }
   void main() {
+    vec3 p = vec3(v * 0.5 + 0.5, uSlice);
+    float broad = noise(p * 4.0, 4.0) * 0.55 + noise(p * 8.0, 8.0) * 0.28 + noise(p * 16.0, 16.0) * 0.17;
+    float puffs = puff(p * 4.0, 4.0) * 0.6 + puff(p * 8.0, 8.0) * 0.27 + puff(p * 16.0, 16.0) * 0.13;
+    o = vec4(broad, puffs, 0.0, 1.0);
+  }`;
+
+/*
+ * A layer of cloud above the disc, seen by the same camera and turning around
+ * the same axis, so it winds into the hole as you fall. Each line of sight is
+ * walked through the layer in steps, which is what gives the clouds depth, and
+ * the light comes from the hole below. They are soft, so they are drawn small
+ * (see CLOUD_SCALE) and stretched.
+ */
+const CLOUD_FS = `#version 300 es
+  precision highp float;
+  in vec2 v; out vec4 o;
+  uniform vec2 uRes, uCore;
+  uniform float uPitch, uDist, uLift, uZoom, uTurn, uTwist, uPixel, uTile;
+  uniform mediump sampler3D uPattern;
+  // The layer floats LOW above the camera, so the view never ends up inside it
+  const float LOW = 0.48, DEEP = 0.9, STEPS = 14.0;
+  float pair(vec2 p) { p = floor(p); return fract(p.x * 0.5 + p.y * p.y * 0.75); }
+
+  // h is how far up the layer p is, 0 to 1
+  float density(vec3 p, float h, float blur) {
+    // Turn with the sky, and further round the closer to the middle
+    float a = uTurn - uTwist * log(length(p.xz) + 0.6);
+    vec3 q = vec3(mat2(cos(a), sin(a), -sin(a), cos(a)) * p.xz, h * 1.17 + 1.5) * uTile;
+    float broad = textureLod(uPattern, q, blur).r;
+    float puffs = textureLod(uPattern, q * 2.7 + 0.3, blur + 1.2).g;
+    float body = (broad - 0.475) * 3.4 - 1.1 * pow(abs(2.0 * h - 1.0), 2.5);
+    return clamp((body + (puffs - 0.5) * 1.5) * 2.4, 0.0, 1.0);
+  }
+  void main() {
+    o = vec4(0.0);
+    vec2 at = (v - uCore) / uZoom * vec2(uRes.x / uRes.y, 1.0);
+    float s = sin(uPitch), c = cos(uPitch);
+    vec3 eye = vec3(0.0, uDist * s + uLift, uDist * c);
+    vec3 dir = vec3(at.x, at.y * c - s, -at.y * s - c);
+    if (dir.y < 0.02) return; // looking below the horizon
+    float t = LOW / dir.y;
+    float stride = min(DEEP / dir.y, 3.2) / STEPS;
+    // So few steps would show, so each pixel in a 4 by 4 block starts at its
+    // own sixteenth of a step, and SOFTEN_FS then averages the block
+    t += stride * (pair(gl_FragCoord.xy * 0.5) * 0.25 + pair(gl_FragCoord.xy));
+
+    float clear = 1.0;
+    vec3 sum = vec3(0.0);
+    for (float i = 0.0; i < STEPS; i++) {
+      vec3 p = eye + dir * t;
+      float h = (t * dir.y - LOW) / DEEP;
+      float blur = log2(max(t * uPixel * uTile * 64.0, 1.0));
+      float d = density(p, h, blur);
+      if (d > 0.01) {
+        vec3 down = -normalize(p);
+        float behind = density(p + down * 0.16, h + down.y * 0.16 / DEEP, blur)
+          + density(p + down * 0.38, h + down.y * 0.38 / DEEP, blur + 0.5);
+        float lit = exp(-behind * 1.25) * (1.0 - 0.6 * h);
+        float near = 1.0 / (1.0 + dot(p.xz, p.xz) * 0.12);
+        vec3 col = mix(vec3(0.035, 0.014, 0.13), ${PALETTE.indigo} * 0.62, lit * (0.3 + 0.7 * near));
+        col += ${PALETTE.pale} * lit * lit * lit * (0.06 + 0.8 * near * near);
+        float a = 1.0 - exp(-d * stride * 9.0);
+        sum += col * a * clear;
+        clear *= 1.0 - a;
+        if (clear < 0.02) break;
+      }
+      t += stride;
+    }
+    // Thin out towards the horizon. The colour is already multiplied by alpha.
+    o = vec4(sum, 1.0 - clear) * smoothstep(0.02, 0.4, dir.y);
+  }`;
+
+const SOFTEN_FS = `#version 300 es
+  precision highp float;
+  in vec2 v; out vec4 o; uniform sampler2D uRaw;
+  void main() {
+    // Each read lands between four pixels, so these four cover all sixteen
+    vec2 px = 1.0 / vec2(textureSize(uRaw, 0)), at = v * 0.5 + 0.5;
+    o = 0.25 * (texture(uRaw, at + px * vec2(-1.5, -1.5)) + texture(uRaw, at + px * vec2(0.5, -1.5))
+      + texture(uRaw, at + px * vec2(-1.5, 0.5)) + texture(uRaw, at + px * vec2(0.5, 0.5)));
+  }`;
+
+const SKY_FS = `#version 300 es
+  precision highp float;
+  in vec2 v; out vec4 o; uniform vec2 uRes; uniform float uDpr, uCloud; uniform sampler2D uClouds;
+  ${HASH}  void main() {
     vec3 c = mix(vec3(0.07, 0.035, 0.2), ${PALETTE.onyx}, smoothstep(-1.0, 0.3, v.y));
     vec2 cell = floor(gl_FragCoord.xy / (3.0 * uDpr));
     float h = hash(cell);
     c += step(0.9988, h) * (0.12 + 0.5 * hash(cell + 7.0));
+    vec4 cloud = texture(uClouds, v * 0.5 + 0.5);
+    c = c * (1.0 - cloud.a * uCloud) + cloud.rgb * uCloud;
     c += (hash(gl_FragCoord.xy) - 0.5) * 0.012; // dither, so the gradient doesn't band
     o = vec4(c, 1.0);
   }`;
@@ -137,12 +255,16 @@ function program(gl, vs, fs) {
 }
 
 const SEGMENTS = 10;
+const CLOUD_SCALE = 0.45; // of the size on the page
 
 export function createEngine(canvas, count) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) return null; // the CSS background behind the canvas shows instead
 
   const streak = program(gl, STREAK_VS, STREAK_FS);
+  const pattern = program(gl, QUAD_VS, PATTERN_FS);
+  const clouds = program(gl, QUAD_VS, CLOUD_FS);
+  const soften = program(gl, QUAD_VS, SOFTEN_FS);
   const sky = program(gl, QUAD_VS, SKY_FS);
   const glow = program(gl, QUAD_VS, GLOW_FS);
 
@@ -183,9 +305,46 @@ export function createEngine(canvas, count) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
+  // Unit 0 holds the finished clouds, 1 their pattern, 2 a spare picture
+  // for softening them
+  const texture = (unit, kind, wrap, shrink) => {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(kind, tex);
+    for (const [key, value] of [
+      [gl.TEXTURE_MIN_FILTER, shrink], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap], [gl.TEXTURE_WRAP_R, wrap],
+    ]) gl.texParameteri(kind, key, value);
+    return tex;
+  };
+  const PATTERN = 64;
+  const cloudPattern = texture(1, gl.TEXTURE_3D, gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, PATTERN, PATTERN, PATTERN, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  const slices = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, slices);
+  gl.viewport(0, 0, PATTERN, PATTERN);
+  gl.useProgram(pattern.p);
+  for (let i = 0; i < PATTERN; i++) {
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, cloudPattern, 0, i);
+    gl.uniform1f(pattern.at.uSlice, (i + 0.5) / PATTERN);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); // the quad is still bound
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.deleteFramebuffer(slices);
+  gl.generateMipmap(gl.TEXTURE_3D);
+
+  const [finished, spare] = [0, 2].map((unit) => ({
+    unit,
+    image: texture(unit, gl.TEXTURE_2D, gl.CLAMP_TO_EDGE, gl.LINEAR),
+    target: gl.createFramebuffer(),
+  }));
+
   let w = 1;
   let h = 1;
   let dpr = 1;
+  let cw = 1;
+  let ch = 1;
+  let frame = 0;
 
   return {
     resize(width, height) {
@@ -193,12 +352,50 @@ export function createEngine(canvas, count) {
       w = canvas.width = Math.round(width * dpr);
       h = canvas.height = Math.round(height * dpr);
       gl.viewport(0, 0, w, h);
+      cw = Math.max(1, Math.round(width * CLOUD_SCALE));
+      ch = Math.max(1, Math.round(height * CLOUD_SCALE));
+      frame = 0;
+      for (const { unit, image, target } of [finished, spare]) {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, image, 0);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     },
     draw(s) {
       gl.disable(gl.BLEND);
+      // The clouds turn slowly enough that every other frame will do
+      if (s.cloud > 0.003 && frame++ % 2 === 0) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, finished.target);
+        gl.viewport(0, 0, cw, ch);
+        gl.useProgram(clouds.p);
+        gl.uniform1i(clouds.at.uPattern, 1);
+        gl.uniform2f(clouds.at.uRes, w, h);
+        gl.uniform2f(clouds.at.uCore, s.x, s.y);
+        for (const [name, value] of [
+          ["uPitch", s.pitch], ["uDist", s.dist], ["uLift", s.lift], ["uZoom", s.zoom],
+          ["uTurn", s.rot * 0.32], ["uTwist", s.twist],
+          ["uPixel", 2 / (ch * s.zoom)],
+          ["uTile", w < h ? 0.36 : 0.225], // smaller clouds where less sky fits
+        ]) gl.uniform1f(clouds.at[name], value);
+        gl.bindVertexArray(quad);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        // Softened twice, over to the spare picture and back
+        gl.useProgram(soften.p);
+        for (const [from, to] of [[finished, spare], [spare, finished]]) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, to.target);
+          gl.uniform1i(soften.at.uRaw, from.unit);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, w, h);
+      }
+
       gl.useProgram(sky.p);
       gl.uniform2f(sky.at.uRes, w, h);
       gl.uniform1f(sky.at.uDpr, dpr);
+      gl.uniform1f(sky.at.uCloud, s.cloud);
       gl.bindVertexArray(quad);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 

@@ -16,10 +16,11 @@ export const ramp = (a, b, v) => {
 };
 
 // Each shot is a camera and a mood. x, y place the hole on screen (-1 to 1)
-const REST = { x: 0.34, y: -0.3, pitch: 0.27, dist: 2.5, lift: 0, pull: 0.1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85 };
-const PLUNGE = { x: 0, y: -0.05, pitch: 0.52, dist: 2.0, lift: -0.35, pull: 1.15, trail: 0.85, arms: 0, glow: 1.5, flash: 0, dim: 1.05 };
-const INSIDE = { x: 0, y: 0, pitch: 1.5, dist: 2.7, lift: 0, pull: 0.55, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 1.3 };
-const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, dist: 2.3, lift: 0, pull: 0.5, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75 };
+// cloud is how much sky there is, twist how far it is wound around the hole
+const REST = { x: 0.34, y: -0.3, pitch: 0.27, dist: 2.5, lift: 0, pull: 0.1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85, cloud: 1, twist: 0.5 };
+const PLUNGE = { x: 0, y: -0.05, pitch: 0.52, dist: 2.0, lift: -0.35, pull: 1.15, trail: 0.85, arms: 0, glow: 1.5, flash: 0, dim: 1.05, cloud: 0, twist: 3.4 };
+const INSIDE = { x: 0, y: 0, pitch: 1.5, dist: 2.7, lift: 0, pull: 0.55, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 1.3, cloud: 0, twist: 3.4 };
+const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, dist: 2.3, lift: 0, pull: 0.5, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75, cloud: 0, twist: 1.5 };
 
 const mix = (a, b, t) =>
   Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
@@ -60,6 +61,7 @@ export function introShot(shot, seconds) {
   return {
     ...shot,
     dim: shot.dim * wake,
+    cloud: shot.cloud * ramp(0.2, 2.2, seconds),
     trail: shot.trail * lerp(0.03, 1, ramp(0.15, 1.5, seconds)),
     dist: shot.dist + 1.1 * (1 - ramp(0, 2.2, seconds)),
     pull: shot.pull + 0.42 * heave,

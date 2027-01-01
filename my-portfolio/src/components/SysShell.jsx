@@ -72,17 +72,10 @@ export default function SysShell() {
   };
 
   return (
-    <div
-      style={{ position: "fixed", bottom: "2rem", left: "2rem", zIndex: 1000 }}
-    >
+    <div className="hud hud-left">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="btn"
-        style={{
-          background: "rgba(10, 10, 12, 0.85)",
-          backdropFilter: "blur(8px)",
-          borderColor: "var(--ember)",
-        }}
+        className="btn hud-btn"
       >
         {isOpen ? "Close Terminal [X]" : ">_ Terminal"}
       </button>
@@ -95,21 +88,21 @@ export default function SysShell() {
             left: 0,
             width: "min(460px, 90vw)",
             height: "340px",
-            background: "rgba(10, 10, 12, 0.95)",
+            background: "var(--panel)",
             border: "1px solid var(--line)",
             backdropFilter: "blur(12px)",
             padding: "1.2rem",
             fontFamily: "var(--font-mono)",
             fontSize: "0.75rem",
-            color: "var(--bone)",
+            color: "var(--ink)",
             display: "flex",
             flexDirection: "column",
-            boxShadow: "0 20px 40px rgba(0,0,0,0.8)",
+            boxShadow: "0 20px 40px rgba(3, 8, 50, 0.6)",
           }}
         >
           <div
             style={{
-              color: "var(--ember)",
+              color: "var(--volt)",
               marginBottom: "0.8rem",
               borderBottom: "1px solid var(--line)",
               paddingBottom: "0.4rem",
@@ -142,10 +135,10 @@ export default function SysShell() {
                   whiteSpace: "pre-wrap",
                   color:
                     item.type === "user"
-                      ? "var(--bone)"
+                      ? "var(--ink)"
                       : item.type === "system"
-                        ? "var(--ember)"
-                        : "#b9b5ad",
+                        ? "var(--volt)"
+                        : "var(--soft)",
                 }}
               >
                 {item.text}
@@ -163,7 +156,7 @@ export default function SysShell() {
               paddingTop: "0.8rem",
             }}
           >
-            <span style={{ color: "var(--ember)" }}>$</span>
+            <span style={{ color: "var(--volt)" }}>$</span>
             <input
               type="text"
               value={input}
@@ -173,7 +166,7 @@ export default function SysShell() {
                 background: "transparent",
                 border: "none",
                 outline: "none",
-                color: "var(--bone)",
+                color: "var(--ink)",
                 fontFamily: "var(--font-mono)",
                 fontSize: "0.75rem",
                 flex: 1,

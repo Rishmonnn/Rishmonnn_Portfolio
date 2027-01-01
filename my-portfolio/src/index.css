@@ -1,17 +1,54 @@
 /* ================= TOKENS ================= */
-/* ================= TOKENS ================= */
+/*
+ * Three tones. Put a tone class on any section, card or panel and
+ * everything inside picks up its colours.
+ *   night  deep blue sky (the default)
+ *   volt   solid electric blue
+ *   day    white, like the lit side of the moon
+ */
 :root {
-  --void: #0a0a0c;
-  --bone: #ece7df;
-  --ember: #ff4b1f;
-  --muted: #8a8f98;
-  --line: rgba(236, 231, 223, 0.12);
-  --font-gothic: "Pirata One", "UnifrakturCook", serif;
+  --electric: #1a35ff;
+  --deep: #060d4f;
   --font-display: "Archivo", "Inter Tight", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
   --nav-height: 64px;
-  --pattern-size: 500px;
-  --pattern-dim: 0;
+}
+:root,
+.tone-night {
+  --bg: var(--deep);
+  --panel: #0a1470;
+  --ink: #ffffff;
+  --soft: #d3deff;
+  --muted: #a9b9f5;
+  --volt: #8ad4ff; /* accent for text, rules and glows */
+  --fill: #ffffff; /* solid buttons */
+  --on-fill: var(--electric);
+  --line: rgba(190, 210, 255, 0.24);
+  color: var(--ink);
+}
+.tone-volt {
+  --bg: var(--electric);
+  --panel: #1029e0;
+  --ink: #ffffff;
+  --soft: #eaf0ff;
+  --muted: #d9e3ff;
+  --volt: #c9ecff;
+  --fill: #ffffff;
+  --on-fill: var(--electric);
+  --line: rgba(255, 255, 255, 0.32);
+  color: var(--ink);
+}
+.tone-day {
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --ink: #0a1464;
+  --soft: #333e85;
+  --muted: #55609f;
+  --volt: var(--electric);
+  --fill: var(--electric);
+  --on-fill: #ffffff;
+  --line: rgba(26, 53, 255, 0.24);
+  color: var(--ink);
 }
 /* ================= BASE ================= */
 *,
@@ -25,12 +62,12 @@
 }
 html {
   scroll-behavior: smooth;
-  background: var(--void);
+  background: var(--bg);
 }
 body {
   font-family: var(--font-display);
-  background: var(--void);
-  color: var(--bone);
+  background: var(--bg);
+  color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -42,49 +79,12 @@ ul {
   list-style: none;
 }
 ::selection {
-  background: var(--ember);
-  color: var(--void);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 :focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--volt);
   outline-offset: 3px;
-}
-
-/* Background pattern: sits behind everything, including the black hole canvas */
-/* Background pattern: sits behind everything, including the black hole canvas */
-.pattern-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0; /* keep at 0. A negative value would hide it behind the page background */
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* The tiled PNG. PatternBackground.jsx moves this layer. */
-.pattern-tiles {
-  position: absolute;
-  inset: 0;
-  background-image: url("./assets/pattern.png");
-  background-size: var(--pattern-size);
-  background-repeat: repeat;
-}
-
-/* Darkening on top of the pattern. This layer stays still. */
-.pattern-shade {
-  position: absolute;
-  inset: 0;
-  background-image:
-    /* soft vignette: darker at the edges, lighter around the black hole */
-    radial-gradient(
-      ellipse at 70% 50%,
-      rgba(10, 10, 12, 0) 0%,
-      rgba(10, 10, 12, 0.55) 100%
-    ),
-    /* flat dark overlay: the main darkness control */
-    linear-gradient(
-        rgba(10, 10, 12, var(--pattern-dim)),
-        rgba(10, 10, 12, var(--pattern-dim))
-      );
 }
 
 /* Page content sits above the fixed canvas (z-index 0) */
@@ -106,15 +106,18 @@ main,
   padding: 8rem 0;
   scroll-margin-top: var(--nav-height);
   overflow-x: clip;
+  background: var(--bg);
 }
-/* Adds a dedicated dark gradient layer to every individual section */
-.section::before {
+/* Torn, lightning-shaped top edge */
+.edge-bolt::before {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: rgba(10, 10, 12, 0.45); /* A uniform, balanced dark overlay */
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: clamp(28px, 5vw, 72px);
+  background: var(--bg);
+  clip-path: polygon(0 62%, 9% 20%, 8% 58%, 21% 8%, 20% 66%, 34% 30%, 33% 74%, 49% 0, 47% 60%, 62% 26%, 61% 70%, 76% 10%, 75% 56%, 89% 24%, 88% 64%, 100% 18%, 100% 100%, 0 100%);
 }
 .label {
   font-family: var(--font-mono);
@@ -132,12 +135,10 @@ main,
   text-transform: uppercase;
 }
 .section-title em {
-  font-family: var(--font-gothic);
-  font-style: normal;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ember);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 125%;
+  color: var(--volt);
 }
 
 /* ================= BUTTONS ================= */
@@ -146,9 +147,9 @@ main,
   align-items: center;
   gap: 0.6rem;
   padding: 0.9rem 1.6rem;
-  border: 1px solid var(--ember);
+  border: 1px solid var(--volt);
   background: transparent;
-  color: var(--bone);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.8rem;
   letter-spacing: 0.15em;
@@ -164,12 +165,13 @@ main,
   transform: translateY(-2px);
 }
 .btn-primary {
-  background: var(--ember);
-  color: var(--void);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .btn-primary:hover {
-  background: var(--bone);
-  border-color: var(--bone);
+  background: var(--volt);
+  border-color: var(--volt);
+  color: var(--deep);
 }
 .btn:disabled {
   opacity: 0.5;
@@ -177,8 +179,8 @@ main,
   transform: none;
 }
 
-/* ================= BLACK HOLE CANVAS ================= */
-.bh-canvas {
+/* ================= STORM CANVAS ================= */
+.storm-canvas {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -193,7 +195,7 @@ main,
   top: 0;
   z-index: 100;
   height: var(--nav-height);
-  background: rgba(10, 10, 12, 0.55);
+  background: rgba(6, 13, 79, 0.96);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
@@ -205,13 +207,22 @@ main,
   gap: 1.5rem;
 }
 .logo {
-  font-family: var(--font-gothic);
-  font-size: 2rem;
-  line-height: 1;
-  transition: color 0.2s;
+  display: block;
+  line-height: 0;
+}
+.storm-mark {
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+}
+.mark-bolt {
+  fill: var(--volt);
+  stroke: var(--deep);
+  stroke-width: 2.5;
+  paint-order: stroke;
 }
 .logo:hover {
-  color: var(--ember);
+  color: var(--volt);
 }
 .nav-links {
   display: flex;
@@ -227,10 +238,10 @@ main,
 }
 .nav-links a span {
   margin-right: 0.5em;
-  color: var(--ember);
+  color: var(--volt);
 }
 .nav-links a:hover {
-  color: var(--bone);
+  color: var(--ink);
 }
 .nav-right {
   display: flex;
@@ -238,6 +249,8 @@ main,
   gap: 1rem;
 }
 .scroll-readout {
+  min-width: 24ch;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .menu-btn {
@@ -246,7 +259,7 @@ main,
   height: 40px;
   background: none;
   border: 1px solid var(--line);
-  color: var(--bone);
+  color: var(--ink);
   font-size: 1.1rem;
   cursor: pointer;
 }
@@ -256,7 +269,7 @@ main,
   bottom: -1px;
   width: 100%;
   height: 2px;
-  background: var(--ember);
+  background: var(--volt);
   transform-origin: 0 50%;
 }
 
@@ -273,28 +286,37 @@ main,
   align-items: center;
   overflow: hidden;
 }
+.moonlight {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+}
 .hero-copy {
   max-width: 640px;
 }
 
 .hero-name {
   margin: 1rem 0 1.5rem;
-  font-family: var(--font-gothic);
-  font-weight: 400;
-  font-size: clamp(4.5rem, 12vw, 10rem);
-  line-height: 0.82;
+  font-weight: 900;
+  font-style: italic;
+  font-stretch: 125%;
+  font-size: clamp(2.9rem, 6.5vw, 6.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
 }
 .hero-name span {
   display: block;
 }
 .hero-name span:last-child {
-  color: var(--ember);
+  margin-left: 0.35em; /* steps across like a fork of lightning */
 }
 .hero-role {
   max-width: 40ch;
   margin-bottom: 2rem;
   font-size: 1.1rem;
-  color: #b9b5ad;
+  color: var(--soft);
 }
 .scroll-hint {
   position: absolute;
@@ -320,20 +342,18 @@ main,
   gap: 4rem;
   align-items: start;
 }
-.about-text {
-  /* Symmetrical Vertical Pulse: Blinding white core fading out equally on top and bottom */
+/* On the visible copy only: on the parent, it would also paint the
+   screen-reader copy and double up the first line. */
+.about-text .decrypt-live {
+  display: block;
+  /* A charge runs down the text: a band of electric blue over the ink */
   background: linear-gradient(
     180deg,
-    /* 180deg keeps the flow vertical (top to bottom) */ #b9b5ad 35%,
-    /* Normal text far above */ #990000 43%,
-    /* DARK: Crimson upper shadow */ var(--ember) 46.5%,
-    /* MID: Intense ember aura */ #ffeaad 48.5%,
-    /* LIGHT: Superheated amber flare */ #ffffff 49.5%,
-    /* EXTREME LIGHT: Start solid white core */ #ffffff 50.5%,
-    /* EXTREME LIGHT: End solid white core */ #ffeaad 51.5%,
-    /* LIGHT: Superheated amber flare */ var(--ember) 53.5%,
-    /* MID: Intense ember aura */ #990000 57%,
-    /* DARK: Crimson lower shadow */ #b9b5ad 65% /* Normal text far below */
+    var(--ink) 40%,
+    var(--electric) 47%,
+    #2f8cff 50%,
+    var(--electric) 53%,
+    var(--ink) 60%
   );
 
   /* 300% height gives the vertical band plenty of room to fall cleanly */
@@ -355,24 +375,6 @@ main,
   }
 }
 
-@keyframes scanline-drop {
-  0% {
-    background-position: 0% 0%;
-  }
-  100% {
-    background-position: 0% 100%;
-  }
-}
-
-/* Keyframes for the sweeping motion */
-@keyframes text-scan {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: -50% 50%;
-  }
-}
 .skills-label {
   margin-bottom: 1rem;
 }
@@ -384,7 +386,7 @@ main,
 .skill {
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--line);
-  background: rgba(10, 10, 12, 0.6);
+  background: var(--panel);
   font-family: var(--font-mono);
   font-size: 0.78rem;
   letter-spacing: 0.08em;
@@ -393,8 +395,8 @@ main,
     color 0.2s;
 }
 .skill:hover {
-  border-color: var(--ember);
-  color: var(--ember);
+  border-color: var(--volt);
+  color: var(--volt);
 }
 
 /* ================= ABOUT ENHANCEMENTS ================= */
@@ -402,14 +404,14 @@ main,
 /* ================= OPERATOR ID CARD ================= */
 .operator-id.landscape {
   position: relative;
-  background: rgba(10, 10, 12, 0.7);
+  background: var(--panel);
   backdrop-filter: blur(12px);
   border: 1px solid var(--line);
   padding: 2.5rem 1.5rem 1.5rem;
   width: 100%;
   max-width: 100%;
-  border-top: 4px solid var(--ember);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+  border-top: 4px solid var(--volt);
+  box-shadow: 0 30px 60px rgba(6, 13, 79, 0.28);
   font-family: var(--font-mono);
   display: flex;
   flex-direction: column;
@@ -423,7 +425,7 @@ main,
   transform: translateX(-50%);
   width: 45px;
   height: 6px;
-  background: var(--void);
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -439,7 +441,7 @@ main,
   flex-shrink: 0;
   aspect-ratio: 3 / 4;
   border: 1px solid var(--line);
-  background: #111114;
+  background: var(--panel);
   position: relative;
   overflow: hidden;
 }
@@ -451,7 +453,7 @@ main,
   align-self: flex-start; /* Prevents Flexbox from stretching it vertically */
   aspect-ratio: 3 / 4; /* Restores the exact 3x4 shape */
   border: 1px solid var(--line);
-  background: #111114;
+  background: var(--panel);
   position: relative;
   overflow: hidden;
   border-radius: 4px;
@@ -470,13 +472,13 @@ main,
   position: absolute;
   width: 100%;
   height: 1px;
-  background: rgba(236, 231, 223, 0.1);
+  background: var(--line);
 }
 .crosshair-y {
   position: absolute;
   width: 1px;
   height: 100%;
-  background: rgba(236, 231, 223, 0.1);
+  background: var(--line);
 }
 
 .photo-label {
@@ -506,7 +508,7 @@ main,
   color: var(--muted);
 }
 .id-status {
-  color: #4ade80;
+  color: var(--volt);
 }
 
 .id-details {
@@ -529,13 +531,13 @@ main,
 
 .id-value {
   font-size: 0.9rem;
-  color: var(--bone);
+  color: var(--ink);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-.ember-text {
-  color: var(--ember);
+.volt-text {
+  color: var(--volt);
 }
 
 .id-footer-row {
@@ -549,16 +551,16 @@ main,
   height: 24px;
   background: repeating-linear-gradient(
     to right,
-    var(--bone) 0,
-    var(--bone) 2px,
+    var(--ink) 0,
+    var(--ink) 2px,
     transparent 2px,
     transparent 4px,
-    var(--bone) 4px,
-    var(--bone) 5px,
+    var(--ink) 4px,
+    var(--ink) 5px,
     transparent 5px,
     transparent 8px,
-    var(--bone) 8px,
-    var(--bone) 12px,
+    var(--ink) 8px,
+    var(--ink) 12px,
     transparent 12px,
     transparent 14px
   );
@@ -587,11 +589,11 @@ main,
   width: 2px;
   background: linear-gradient(
     to bottom,
-    var(--ember) 0%,
-    color-mix(in srgb, var(--ember) 20%, transparent) 50%,
+    var(--volt) 0%,
+    color-mix(in srgb, var(--volt) 20%, transparent) 50%,
     transparent 100%
   );
-  box-shadow: 0 0 10px rgba(255, 75, 31, 0.3);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--volt) 30%, transparent);
 }
 
 /* Make the first paragraph stand out, but allow the glowing animation to show */
@@ -615,11 +617,11 @@ main,
 }
 /* HUD Panel for the Skills */
 .skills-panel {
-  background: rgba(10, 10, 12, 0.6);
+  background: var(--panel);
   border: 1px solid var(--line);
   padding: 2rem;
-  border-top: 3px solid var(--ember);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  border-top: 3px solid var(--volt);
+  box-shadow: 0 20px 40px rgba(6, 13, 79, 0.28);
 }
 
 .panel-header {
@@ -635,11 +637,11 @@ main,
 }
 
 .panel-title {
-  color: var(--ember);
+  color: var(--volt);
 }
 
 .status-indicator {
-  color: #4ade80;
+  color: var(--volt);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -652,8 +654,8 @@ main,
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 8px #4ade80;
+  background: var(--volt);
+  box-shadow: 0 0 8px var(--volt);
   animation: pulse-status 2s infinite ease-in-out;
 }
 
@@ -669,32 +671,27 @@ main,
 
 /* Enhance the skill tags to look like hardware chips */
 .skill {
-  background: rgba(10, 10, 12, 0.9);
+  background: var(--panel);
   border-radius: 2px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
-/* Rose window decoration */
-.rose-wrap {
+/* Lunar calendar decoration */
+.dial-wrap {
   position: absolute;
-  top: 50%;
-  right: -10%;
-  width: min(720px, 90vw);
-  transform: translateY(-50%);
-  color: var(--ember);
-  opacity: 0.22;
+  top: 2rem;
+  right: -14%;
+  width: min(820px, 110vw);
+  color: var(--volt);
+  opacity: 0.13;
   pointer-events: none;
 }
-.rose {
+.dial {
+  display: block;
   width: 100%;
-  height: auto;
-  stroke-width: 1px;
-  animation: rose-spin 160s linear infinite;
+  animation: dial-turn 240s linear infinite;
 }
-.rose * {
-  vector-effect: non-scaling-stroke;
-}
-@keyframes rose-spin {
+@keyframes dial-turn {
   to {
     transform: rotate(360deg);
   }
@@ -774,13 +771,13 @@ main,
   transition: all 0.2s;
 }
 .filter-btn:hover {
-  color: var(--bone);
-  border-color: var(--bone);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .filter-btn.active {
-  background: var(--ember);
-  border-color: var(--ember);
-  color: var(--void);
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
 }
 
 .card-stage {
@@ -796,22 +793,32 @@ main,
   display: flex;
   flex-direction: column;
   padding: 1.5rem 2rem 2rem;
+  background: var(--bg);
   border: 1px solid var(--line);
-  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 40px 80px rgba(6, 13, 79, 0.28);
   will-change: transform;
 }
-.pcard-dark {
-  background: #111114;
-  color: var(--bone);
-}
-.pcard-light {
-  background: var(--bone);
-  color: var(--void);
+.pcard.tone-volt,
+.pcard.tone-night {
   border-color: transparent;
 }
-.pcard-light .label {
-  color: #5d5a54;
+.moon-badge {
+  display: block;
+  width: 100%;
+  overflow: visible;
 }
+.badge-halo {
+  fill: #7fb4ff;
+  opacity: 0.28;
+}
+.badge-bolt {
+  fill: #fff;
+  stroke: var(--electric);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
 .pcard-top {
   display: flex;
   justify-content: space-between;
@@ -863,37 +870,11 @@ main,
 }
 .project-links a {
   padding-bottom: 2px;
-  border-bottom: 1px solid var(--ember);
+  border-bottom: 1px solid var(--volt);
   transition: color 0.2s;
 }
 .project-links a:hover {
-  color: var(--ember);
-}
-
-/* Gothic pointed-arch thumbnail (shape defined in App.jsx) */
-.arch {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  display: grid;
-  place-items: center;
-  clip-path: url(#arch);
-  background: radial-gradient(
-    circle at 50% 85%,
-    var(--ember),
-    #3a0e03 60%,
-    #0a0a0c
-  );
-}
-.arch img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.arch-glyph {
-  font-family: var(--font-gothic);
-  font-size: clamp(5rem, 12vw, 9rem);
-  line-height: 1;
-  color: rgba(236, 231, 223, 0.9);
+  color: var(--volt);
 }
 
 /* ================= CONTACT ================= */
@@ -902,7 +883,7 @@ main,
 }
 .contact-intro {
   margin-bottom: 2rem;
-  color: #b9b5ad;
+  color: var(--soft);
 }
 .form {
   display: grid;
@@ -924,24 +905,24 @@ main,
   padding: 0.85rem 1rem;
   border: 1px solid var(--line);
   border-radius: 0;
-  background: rgba(10, 10, 12, 0.7);
-  color: var(--bone);
+  background: var(--panel);
+  color: var(--ink);
   font: inherit;
 }
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--ember);
+  border-color: var(--volt);
 }
 .form-status {
   font-family: var(--font-mono);
   font-size: 0.85rem;
 }
 .form-status.success {
-  color: #4ade80;
+  color: var(--volt);
 }
 .form-status.error {
-  color: var(--ember);
+  color: var(--volt);
 }
 .social-links {
   display: flex;
@@ -953,18 +934,18 @@ main,
   text-transform: uppercase;
 }
 .social-links a {
-  border-bottom: 1px solid var(--ember);
+  border-bottom: 1px solid var(--volt);
   transition: color 0.2s;
 }
 .social-links a:hover {
-  color: var(--ember);
+  color: var(--volt);
 }
 
 /* ================= FOOTER ================= */
 .footer {
   padding: 2.5rem 0;
   text-align: center;
-  background: rgba(10, 10, 12, 0.6);
+  background: var(--panel);
   border-top: 1px solid var(--line);
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -1025,14 +1006,11 @@ main,
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 11px; /* Centers exactly behind the 24px markers */
-  width: 2px;
-  background: linear-gradient(
-    to bottom,
-    var(--ember) 0%,
-    color-mix(in srgb, var(--ember) 20%, transparent) 15%,
-    var(--line) 100%
-  );
+  left: 8px;
+  width: 24px;
+  /* one zigzag, repeated: the timeline is a bolt */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 4 46l15-9L7 84l12-7-7 43' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linejoin='bevel'/%3E%3C/svg%3E")
+    center top / 24px 120px repeat-y;
   z-index: 0;
 }
 
@@ -1050,40 +1028,23 @@ main,
 .commit-marker {
   position: absolute;
   left: 0;
-  top: 0;
-  width: 24px;
-  height: 24px;
+  top: -4px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--void);
-  border: 2px solid var(--line);
-  display: grid;
-  place-items: center;
-  transition:
-    border-color 0.3s,
-    transform 0.3s,
-    box-shadow 0.3s;
+  background: var(--deep);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 6px var(--bg);
+  transition: box-shadow 0.3s;
 }
-
-.commit-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line);
-  transition:
-    background 0.3s,
-    box-shadow 0.3s;
+.commit-marker svg {
+  display: block;
+  fill: #fff;
 }
-
-/* Hover effects to light up the node like an active system state */
 .commit-node:hover .commit-marker {
-  border-color: var(--ember);
-  transform: scale(1.1);
-  box-shadow: 0 0 15px rgba(255, 75, 31, 0.2);
-}
-
-.commit-node:hover .commit-dot {
-  background: var(--ember);
-  box-shadow: 0 0 10px rgba(255, 75, 31, 0.6);
+  box-shadow:
+    0 0 0 6px var(--bg),
+    0 0 26px 10px var(--volt);
 }
 
 .commit-meta {
@@ -1097,7 +1058,7 @@ main,
 }
 
 .commit-rev {
-  color: var(--ember);
+  color: var(--volt);
   font-weight: 700;
   letter-spacing: 0.15em;
 }
@@ -1124,7 +1085,7 @@ main,
 
 .commit-desc {
   font-size: 1.05rem;
-  color: #b9b5ad;
+  color: var(--soft);
   margin-bottom: 1.5rem;
   line-height: 1.6;
 }
@@ -1132,7 +1093,7 @@ main,
 /* Base mobile layout adjustments */
 @media (max-width: 768px) {
   .commit-node {
-    padding-left: 3rem;
+    padding-left: 3.75rem;
   }
 }
 
@@ -1140,10 +1101,6 @@ main,
 @media (max-width: 768px) {
   .section {
     padding: 5rem 0;
-  }
-  .hero-stage {
-    align-items: flex-end;
-    padding-bottom: 14vh;
   }
 
   .scroll-readout {
@@ -1163,7 +1120,7 @@ main,
     max-height: 0;
     overflow: hidden;
     visibility: hidden;
-    background: var(--void);
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
     transition:
       max-height 0.3s ease,
@@ -1187,9 +1144,9 @@ main,
   .pcard-main {
     grid-template-columns: 1fr;
   }
-  .arch {
+  .moon-badge {
     order: -1;
-    max-width: 220px;
+    max-width: 200px;
   }
 }
 
@@ -1203,11 +1160,10 @@ main,
     transform: none;
     transition: none;
   }
-  .rose {
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    animation: rose-spin 160s linear infinite; /* Keeps the slow rotation */
+  .dial,
+  .scroll-hint,
+  .about-text .decrypt-live {
+    animation: none;
   }
 }
 
@@ -1282,9 +1238,9 @@ main,
   gap: 1.5rem;
   padding: 1.5rem 2rem;
   border: 1px solid var(--line);
-  border-top: 3px solid var(--ember);
-  background: rgba(10, 10, 12, 0.6);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  border-top: 3px solid var(--volt);
+  background: var(--panel);
+  box-shadow: 0 20px 40px rgba(6, 13, 79, 0.28);
 }
 .telemetry .panel-header {
   margin-bottom: 0;
@@ -1306,7 +1262,7 @@ main,
   font-weight: 700;
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1;
-  color: var(--bone);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .telemetry-label {
@@ -1321,12 +1277,12 @@ main,
   border-top: 1px dashed var(--line);
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: #b9b5ad;
+  color: var(--soft);
 }
 .telemetry-now-key {
   margin-right: 0.6rem;
   letter-spacing: 0.15em;
-  color: var(--ember);
+  color: var(--volt);
 }
 .telemetry-caret {
   display: inline-block;
@@ -1334,7 +1290,7 @@ main,
   height: 1em;
   margin-left: 0.3rem;
   vertical-align: -0.12em;
-  background: var(--ember);
+  background: var(--volt);
   animation: caret-blink 1.1s steps(1) infinite;
 }
 @keyframes caret-blink {
@@ -1379,7 +1335,7 @@ main,
    use a nearly solid background instead of the old glass blur. */
 .operator-id.landscape.id-face {
   backdrop-filter: none;
-  background: rgba(12, 12, 15, 0.94);
+  background: var(--panel);
 }
 
 /* Small flip button in the top corner of each face */
@@ -1401,8 +1357,8 @@ main,
     border-color 0.2s;
 }
 .id-flip-btn:hover {
-  color: var(--ember);
-  border-color: var(--ember);
+  color: var(--volt);
+  border-color: var(--volt);
 }
 
 /* Photo overlay: your old crosshair classes had no parent rule, so give it one */
@@ -1428,8 +1384,8 @@ main,
   background: linear-gradient(
     to bottom,
     transparent 86%,
-    rgba(255, 75, 31, 0.28) 96%,
-    var(--ember) 100%
+    color-mix(in srgb, var(--volt) 28%, transparent) 96%,
+    var(--volt) 100%
   );
   transform: translateY(-100%);
   animation: id-scan 3.6s ease-in-out infinite;
@@ -1458,10 +1414,10 @@ main,
     115deg,
     transparent 35%,
     rgba(255, 255, 255, 0.1) 42%,
-    rgba(255, 75, 31, 0.22) 47%,
-    rgba(255, 214, 150, 0.18) 50%,
+    color-mix(in srgb, var(--volt) 22%, transparent) 47%,
+    rgba(255, 255, 255, 0.22) 50%,
     rgba(90, 200, 255, 0.16) 54%,
-    rgba(160, 120, 255, 0.12) 58%,
+    rgba(120, 160, 255, 0.14) 58%,
     transparent 65%
   );
   background-size: 300% 300%;
@@ -1512,13 +1468,13 @@ main,
   align-self: flex-start;
   font-size: 0.85rem;
   letter-spacing: 0.04em;
-  color: var(--bone);
-  border-bottom: 1px solid var(--ember);
+  color: var(--ink);
+  border-bottom: 1px solid var(--volt);
   word-break: break-all;
   transition: color 0.2s;
 }
 .id-link:hover {
-  color: var(--ember);
+  color: var(--volt);
 }
 .id-back .id-barcode {
   height: 32px;
@@ -1545,14 +1501,14 @@ main,
   position: absolute;
   inset: 42%;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    #000 0 52%,
-    #ffd9a8 56%,
-    var(--ember) 66%,
-    rgba(255, 75, 31, 0) 100%
-  );
-  box-shadow: 0 0 40px 6px rgba(255, 75, 31, 0.35);
+  /* a small cratered moon */
+  background:
+    radial-gradient(circle at 34% 38%, #b9ccff 0 11%, transparent 12%),
+    radial-gradient(circle at 62% 30%, #c8d7ff 0 7%, transparent 8%),
+    radial-gradient(circle at 60% 66%, #b9ccff 0 14%, transparent 15%),
+    radial-gradient(circle at 32% 70%, #c8d7ff 0 6%, transparent 7%),
+    #f6f9ff;
+  box-shadow: 0 0 44px 10px rgba(138, 190, 255, 0.55);
 }
 .orbit-ring {
   position: absolute;
@@ -1563,7 +1519,7 @@ main,
 }
 .orbit-ring-0 {
   inset: 33%;
-  border-color: color-mix(in srgb, var(--ember) 35%, transparent);
+  border-color: color-mix(in srgb, var(--volt) 35%, transparent);
 }
 .orbit-ring-1 {
   inset: 22%;
@@ -1587,9 +1543,9 @@ main,
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 2px;
-  background: rgba(10, 10, 12, 0.92);
+  background: var(--panel);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-  color: var(--bone);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.06em;
@@ -1603,9 +1559,9 @@ main,
 }
 .orbit-chip-inner:hover,
 .orbit-chip-inner.is-active {
-  border-color: var(--ember);
-  color: var(--ember);
-  box-shadow: 0 0 14px rgba(255, 75, 31, 0.35);
+  border-color: var(--volt);
+  color: var(--volt);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--volt) 35%, transparent);
 }
 /* Hovering or focusing a chip freezes its whole ring (ring and chips together) */
 .orbit-ring[data-paused="true"],
@@ -1621,17 +1577,17 @@ main,
   gap: 0.3rem;
   padding: 0.9rem 1rem;
   border: 1px solid var(--line);
-  border-left: 2px solid var(--ember);
-  background: rgba(10, 10, 12, 0.7);
+  border-left: 2px solid var(--volt);
+  background: var(--panel);
   font-family: var(--font-mono);
   font-size: 0.75rem;
 }
 .orbit-readout-name {
   letter-spacing: 0.1em;
-  color: var(--ember);
+  color: var(--volt);
 }
 .orbit-readout-note {
-  color: #b9b5ad;
+  color: var(--soft);
 }
 
 /* The plain list is only for small screens */
@@ -1665,6 +1621,80 @@ main,
 }
 
 /* =====================================================================
+   STORM THEME EXTRAS
+   ===================================================================== */
+/* The moon sits where the hero text isn't: beside it on wide screens,
+   above it on phones and portrait tablets. MoonStorm.jsx uses the same rule. */
+@media (max-width: 900px), (orientation: portrait) {
+  .hero-stage {
+    align-items: flex-end;
+    padding-bottom: calc(var(--nav-height) + 6.5rem); /* clears the two floating buttons */
+  }
+  .scroll-hint {
+    display: none;
+  }
+}
+
+/* Contact: one last moon rising out of the corner */
+.contact {
+  padding-bottom: 10rem;
+}
+.contact-moon {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.contact-moon .moon-badge {
+  position: absolute;
+  right: clamp(-16rem, -8vw, -4rem);
+  bottom: -12rem;
+  width: min(760px, 56vw);
+}
+@media (max-width: 1000px) {
+  .contact-moon {
+    display: none;
+  }
+}
+
+/* Floating terminal and storm control buttons */
+.hud {
+  position: fixed;
+  bottom: 2rem;
+  z-index: 1000;
+}
+.hud-left {
+  left: 2rem;
+}
+.hud-right {
+  right: 2rem;
+}
+.hud-btn {
+  background: var(--deep);
+  border-color: var(--volt);
+}
+@media (max-width: 768px) {
+  .hud {
+    bottom: 1rem;
+  }
+  .hud-left {
+    left: 1rem;
+  }
+  .hud-right {
+    right: 1rem;
+  }
+  .hud-btn {
+    min-height: 44px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+  .footer {
+    padding-bottom: 6rem;
+  }
+}
+
+/* =====================================================================
    REDUCED MOTION (keep this last)
    ===================================================================== */
 @media (prefers-reduced-motion: reduce) {
@@ -1678,15 +1708,5 @@ main,
   .id-scan,
   .id-glint {
     display: none;
-  }
-
-  .about-text {
-    outline: 1px solid lime;
-  }
-  .decrypt {
-    outline: 1px solid cyan;
-  }
-  .decrypt-live {
-    outline: 1px solid yellow;
   }
 }

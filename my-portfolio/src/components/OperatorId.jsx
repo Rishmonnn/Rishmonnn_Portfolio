@@ -110,7 +110,7 @@ export default function OperatorId() {
           >
             {/* ================= FRONT ================= */}
             <div
-              className="id-face id-front operator-id landscape"
+              className="id-face id-front operator-id landscape tone-volt"
               aria-hidden={flipped}
             >
               <div className="id-punch-hole"></div>
@@ -157,7 +157,7 @@ export default function OperatorId() {
 
                     <div className="id-data-group">
                       <p className="id-label">CLEARANCE</p>
-                      <p className="id-value ember-text">LEVEL-04 // ROOT</p>
+                      <p className="id-value volt-text">LEVEL-04 // ROOT</p>
                     </div>
                   </div>
                 </div>
@@ -173,7 +173,7 @@ export default function OperatorId() {
 
             {/* ================= BACK ================= */}
             <div
-              className="id-face id-back operator-id landscape"
+              className="id-face id-back operator-id landscape tone-volt"
               aria-hidden={!flipped}
             >
               <div className="id-punch-hole"></div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { HERO_RUNWAY_VH } from "../config";
 
-export default function BlackHoleControls({ settings, onChange }) {
+export default function StormControls({ settings, onChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
 
@@ -27,19 +27,12 @@ export default function BlackHoleControls({ settings, onChange }) {
   if (!isVisible) return null;
 
   return (
-    <div
-      style={{ position: "fixed", bottom: "2rem", right: "2rem", zIndex: 1000 }}
-    >
+    <div className="hud hud-right">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="btn"
-        style={{
-          background: "rgba(10, 10, 12, 0.85)",
-          backdropFilter: "blur(8px)",
-          borderColor: "var(--ember)",
-        }}
+        className="btn hud-btn"
       >
-        {isOpen ? "Close Config [X]" : "⚙ Reactor HUD"}
+        {isOpen ? "Close [X]" : "Storm control"}
       </button>
 
       {isOpen && (
@@ -49,43 +42,43 @@ export default function BlackHoleControls({ settings, onChange }) {
             bottom: "60px",
             right: 0,
             width: "280px",
-            background: "rgba(10, 10, 12, 0.95)",
+            background: "var(--panel)",
             border: "1px solid var(--line)",
             backdropFilter: "blur(12px)",
             padding: "1.5rem",
             fontFamily: "var(--font-mono)",
             fontSize: "0.75rem",
-            color: "var(--bone)",
+            color: "var(--ink)",
             display: "grid",
             gap: "1.2rem",
-            boxShadow: "0 20px 40px rgba(0,0,0,0.8)",
+            boxShadow: "0 20px 40px rgba(3, 8, 50, 0.6)",
           }}
         >
           <p
             style={{
-              color: "var(--ember)",
+              color: "var(--volt)",
               letterSpacing: "0.15em",
               textTransform: "uppercase",
             }}
           >
-            // REACTOR TELEMETRY
+            // STORM CONTROL
           </p>
 
           <label style={{ display: "grid", gap: "0.4rem" }}>
-            <span>Orbit Velocity: {settings.speed}x</span>
+            <span>Strike rate: {settings.strikes}x</span>
             <input
               type="range"
               min="0.2"
               max="3"
               step="0.1"
-              value={settings.speed}
-              onChange={(e) => onChange("speed", parseFloat(e.target.value))}
-              style={{ accentColor: "var(--ember)", cursor: "pointer" }}
+              value={settings.strikes}
+              onChange={(e) => onChange("strikes", parseFloat(e.target.value))}
+              style={{ accentColor: "var(--volt)", cursor: "pointer" }}
             />
           </label>
 
           <label style={{ display: "grid", gap: "0.4rem" }}>
-            <span>Thermal Glow: {settings.glow}x</span>
+            <span>Glow: {settings.glow}x</span>
             <input
               type="range"
               min="0.1"
@@ -93,22 +86,22 @@ export default function BlackHoleControls({ settings, onChange }) {
               step="0.1"
               value={settings.glow}
               onChange={(e) => onChange("glow", parseFloat(e.target.value))}
-              style={{ accentColor: "var(--ember)", cursor: "pointer" }}
+              style={{ accentColor: "var(--volt)", cursor: "pointer" }}
             />
           </label>
 
           <label style={{ display: "grid", gap: "0.4rem" }}>
-            <span>Accretion Trail: {settings.trailFactor}x</span>
+            <span>Moon phase: {Math.round(settings.phase * 200)}%</span>
             <input
               type="range"
-              min="0.1"
-              max="2"
-              step="0.1"
-              value={settings.trailFactor}
+              min="0.02"
+              max="0.5"
+              step="0.01"
+              value={settings.phase}
               onChange={(e) =>
-                onChange("trailFactor", parseFloat(e.target.value))
+                onChange("phase", parseFloat(e.target.value))
               }
-              style={{ accentColor: "var(--ember)", cursor: "pointer" }}
+              style={{ accentColor: "var(--volt)", cursor: "pointer" }}
             />
           </label>
         </div>

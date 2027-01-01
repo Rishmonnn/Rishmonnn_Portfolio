@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import MoonBadge from "./MoonBadge";
 import {
   motion,
   useScroll,
@@ -39,7 +40,7 @@ export default function ProjectCard({ project, index }) {
   return (
     <div className="card-stage" ref={ref}>
       <motion.article
-        className={`pcard ${index % 2 === 0 ? "pcard-dark" : "pcard-light"}`}
+        className={`pcard ${index % 2 === 0 ? "tone-volt" : "tone-night"}`}
         style={
           reduce ? undefined : { rotateX, rotateY, rotateZ, scale, opacity }
         }
@@ -72,10 +73,8 @@ export default function ProjectCard({ project, index }) {
             </div>
           </div>
 
-          {/* Pointed-arch window. Swap the glyph for <img src=... alt=... /> later */}
-          <div className="arch" aria-hidden="true">
-            <span className="arch-glyph">{title.charAt(0)}</span>
-          </div>
+          {/* Each card shows a later phase. Swap for <img src=... alt=... /> later */}
+          <MoonBadge phase={0.14 + (index % 6) * 0.13} />
         </div>
       </motion.article>
     </div>

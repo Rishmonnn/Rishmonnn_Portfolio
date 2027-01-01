@@ -1,13 +1,16 @@
 import useReveal from "../hooks/useReveal";
+import { phasePath } from "../moon";
 import experiences from "../data/experience";
 
-function CommitNode({ exp }) {
+function CommitNode({ exp, phase }) {
   const nodeRef = useReveal();
 
   return (
     <div className="commit-node reveal" ref={nodeRef}>
       <div className="commit-marker" aria-hidden="true">
-        <div className="commit-dot"></div>
+        <svg viewBox="0 0 40 40">
+          <path d={phasePath(20, 20, 17, phase)} />
+        </svg>
       </div>
 
       <div className="commit-content">
@@ -35,7 +38,7 @@ export default function Experience() {
   const headerRef = useReveal();
 
   return (
-    <section id="experience" className="section">
+    <section id="experience" className="section tone-volt edge-bolt">
       <div className="container experience-layout">
         {/* STICKY SIDEBAR: Stays pinned on desktop */}
         <div className="experience-sticky-sidebar reveal" ref={headerRef}>
@@ -50,8 +53,13 @@ export default function Experience() {
         <div className="commit-log">
           <div className="commit-track" aria-hidden="true"></div>
 
-          {experiences.map((exp) => (
-            <CommitNode key={exp.rev} exp={exp} />
+          {experiences.map((exp, i) => (
+            <CommitNode
+              key={exp.rev}
+              exp={exp}
+              // Newest role is the full moon, older ones wane
+              phase={0.5 + Math.min(i * 0.13, 0.42)}
+            />
           ))}
         </div>
       </div>

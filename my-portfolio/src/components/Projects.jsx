@@ -1,8 +1,7 @@
 import { useState } from "react";
 import projects from "../data/projects";
 import ProjectCard from "./ProjectCard";
-import RoseWindow from "./RoseWindow";
-import designThree from "../assets/design-3.png";
+import MoonDial from "./MoonDial";
 
 const categories = ["All", ...new Set(projects.map((p) => p.category))];
 
@@ -14,27 +13,8 @@ export default function Projects() {
       : projects.filter((project) => project.category === active);
 
   return (
-    <section id="projects" className="section">
-      <RoseWindow
-        src={designThree}
-        style={{
-          top: "30%",
-          right: "-15%",
-          left: "auto",
-          width: "600px",
-          opacity: 1,
-        }}
-      />
-      <RoseWindow
-        src={designThree}
-        style={{
-          top: "70%",
-          right: "auto",
-          left: "-5%",
-          width: "350px",
-          opacity: 0.5,
-        }}
-      />
+    <section id="projects" className="section tone-day">
+      <MoonDial style={{ top: "22%", right: "auto", left: "-18%" }} />
 
       <div className="container projects-layout">
         {/* STICKY SIDEBAR: Stays pinned on desktop */}

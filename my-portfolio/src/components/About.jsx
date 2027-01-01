@@ -1,15 +1,13 @@
 import { useState } from "react";
 import useReveal from "../hooks/useReveal";
 import useInView from "../hooks/useInView";
-import RoseWindow from "./RoseWindow";
+import MoonDial from "./MoonDial";
 import OperatorId from "./OperatorId";
 import DecryptText from "./DecryptText";
 import TelemetryStrip from "./TelemetryStrip";
 import SkillOrbit from "./SkillOrbit";
 import skills from "../data/skills";
 
-import designOne from "../assets/design-1.png";
-import designTwo from "../assets/design-2.png";
 
 // Each string is one paragraph. They decrypt one after another.
 const bio = [
@@ -27,24 +25,13 @@ export default function About() {
   const [step, setStep] = useState(0);
 
   return (
-    <section id="about" className="section">
-      <RoseWindow src={designOne} />
+    <section id="about" className="section tone-day">
+      <MoonDial />
       <div className="container reveal" ref={ref}>
         <p className="label">01 / About</p>
         <h2 className="section-title">
           About <em>me</em>
         </h2>
-
-        <RoseWindow
-          src={designTwo}
-          style={{
-            top: "10%",
-            right: "auto",
-            left: "-5%",
-            width: "500px",
-            opacity: 0.3,
-          }}
-        />
 
         <div className="about-grid">
           {/* Left column: decrypting bio + telemetry */}
@@ -67,7 +54,7 @@ export default function About() {
           <div className="about-right">
             <OperatorId />
 
-            <div className="skills-panel">
+            <div className="skills-panel tone-night">
               <div className="panel-header">
                 <span className="panel-title">// CORE_MODULES</span>
                 <span className="status-indicator">ONLINE</span>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 /*
- * Three concentric rings. Inner rings spin faster, like an accretion disk.
+ * Three concentric rings. Inner rings spin faster, like moons on closer orbits.
  * `offset` rotates where each ring's first chip starts so the chips don't
  * line up in a row.
  */

@@ -11,13 +11,12 @@ export default function Hero() {
     offset: ["start start", "end end"],
   });
 
-  // Text fades and drifts up as you begin to fall in
-  const opacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
-  const y = useTransform(scrollYProgress, [0, 0.45], [0, -80]);
+  // Text fades and drifts up as you begin to approach the moon
+  const opacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
+  const y = useTransform(scrollYProgress, [0, 0.3], [0, -80]);
 
-  // 🌟 NEW: Fades in a heavy cinematic shadow precisely as you "enter" the black hole
-  // Starts fading at 75% scroll, hits full blackout at 100%
-  const abyssDarkness = useTransform(scrollYProgress, [0.75, 1], [0, 1]);
+  // The moon fills the screen, then whites out into the About section
+  const moonlight = useTransform(scrollYProgress, [0.72, 0.96], [0, 1]);
 
   return (
     <section
@@ -27,18 +26,7 @@ export default function Hero() {
       style={{ height: `${HERO_RUNWAY_VH * 100}vh` }}
     >
       <div className="hero-stage">
-        {/* 🌟 NEW: The dynamic shadow overlay matching the rest of the page */}
-        <motion.div
-          style={{
-            position: "absolute",
-            inset: 0,
-            pointerEvents: "none",
-            opacity: abyssDarkness,
-            // Uses the exact same gradient from your .section::before rules
-            background: "rgba(10, 10, 12, 0.75)",
-            zIndex: 0,
-          }}
-        />
+        <motion.div className="moonlight" style={{ opacity: moonlight }} />
 
         <div className="container" style={{ position: "relative", zIndex: 1 }}>
           <motion.div className="hero-copy" style={{ opacity, y }}>
@@ -52,13 +40,13 @@ export default function Hero() {
               that makes it think.
             </p>
             <a href="#projects" className="btn btn-primary">
-              Descend
+              See my projects
             </a>
           </motion.div>
         </div>
 
         <motion.div className="scroll-hint label" style={{ opacity }}>
-          Scroll to fall in
+          Scroll to approach the moon
         </motion.div>
       </div>
     </section>

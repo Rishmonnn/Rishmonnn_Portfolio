@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MoonBadge from "./MoonBadge";
 import useReveal from "../hooks/useReveal";
 
 // Replace YOUR_FORM_ID with the ID from formspree.io (see Phase 7)
@@ -31,7 +32,10 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="section">
+    <section id="contact" className="section contact tone-night edge-bolt">
+      <div className="contact-moon">
+        <MoonBadge phase={0.42} />
+      </div>
       <div className="container reveal" ref={ref}>
         <div className="contact-wrap">
           <h2 className="section-title">Get in touch</h2>

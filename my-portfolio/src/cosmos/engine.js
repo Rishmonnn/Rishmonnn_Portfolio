@@ -11,7 +11,7 @@ const rgb = (hex) =>
 const PALETTE = {
   onyx: rgb("#01010d"),
   indigo: rgb("#6331fb"),
-  mint: rgb("#88f9c0"),
+  white: rgb("#ffffff"),
   pale: rgb("#d9ccff"),
 };
 
@@ -72,9 +72,9 @@ const STREAK_FS = `#version 300 es
   out vec4 o;
   void main() {
     float edge = 1.0 - vSide * vSide;
-    // Mostly indigo, some pale, about one in six mint
+    // Mostly indigo, some pale, about one in six white
     vec3 c = mix(${PALETTE.indigo} * 1.3, ${PALETTE.pale}, smoothstep(0.4, 0.95, vTint));
-    if (vTint < 0.16) c = ${PALETTE.mint} * 1.1;
+    if (vTint < 0.16) c = ${PALETTE.white};
     o = vec4(c, vA * edge);
   }`;
 
@@ -111,7 +111,8 @@ const GLOW_FS = `#version 300 es
     // The flash opens from the core outwards, so it never greys the whole screen
     float open = smoothstep(r * 0.6, r * 0.6 + 0.7, uFlash * 2.6);
     float a = max(1.0 - exp(-g * 1.4), open);
-    o = vec4(${PALETTE.mint}, a);
+    // Indigo where it thins out, or white over onyx turns grey
+    o = vec4(mix(${PALETTE.indigo}, ${PALETTE.white}, smoothstep(0.05, 0.85, a)), a);
   }`;
 
 function program(gl, vs, fs) {

@@ -3,7 +3,8 @@
   /* The palette. The black hole uses it too: see PALETTE in cosmos/engine.js */
   --onyx: #01010d;
   --indigo: #6331fb;
-  --mint: #88f9c0;
+  --white: #ffffff;
+  --lilac: #ad94ff; /* a lighter indigo, for small details on onyx */
   --sans: "Geist", "Inter", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --gutter: clamp(1.25rem, 3vw, 2.75rem);
@@ -22,11 +23,11 @@
   --bg: var(--onyx);
   --fg: #fff;
   --soft: #c9c2ec;
-  --accent: var(--mint);
+  --accent: var(--lilac);
   --line: rgba(160, 135, 255, 0.34);
 }
 .sheet {
-  --bg: var(--mint);
+  --bg: var(--white);
   --fg: var(--onyx);
   --soft: #23224a;
   --accent: var(--indigo);
@@ -39,7 +40,7 @@
   --bg: var(--indigo);
   --fg: #fff;
   --soft: #ece6ff;
-  --accent: var(--mint);
+  --accent: var(--white);
   --line: rgba(255, 255, 255, 0.36);
 }
 
@@ -81,8 +82,8 @@ button {
   cursor: pointer;
 }
 ::selection {
-  background: var(--mint);
-  color: var(--onyx);
+  background: var(--fg);
+  color: var(--bg);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -206,7 +207,7 @@ main {
   padding: 1.1rem 1.25rem;
   overflow: hidden;
   border-radius: 16px;
-  background: var(--mint);
+  background: var(--white);
   color: var(--onyx);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
 }
@@ -244,7 +245,7 @@ main {
   stroke: #fff;
 }
 .swirl .hot {
-  stroke: var(--mint);
+  stroke: var(--white);
 }
 
 /* ================= NAVBAR ================= */
@@ -281,7 +282,7 @@ main {
   padding: 0.6rem 0.95rem;
 }
 .navbar nav a:hover {
-  color: var(--mint);
+  color: var(--lilac);
 }
 .navbar a,
 .menu a {
@@ -418,7 +419,7 @@ main {
   width: 54px;
   height: 9px;
   border-radius: 9px;
-  background: var(--mint);
+  background: var(--white);
   transform: translateX(-50%);
 }
 .id-main-content {
@@ -443,7 +444,7 @@ main {
 .id-scan {
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 88%, rgba(136, 249, 192, 0.6));
+  background: linear-gradient(transparent 88%, rgba(255, 255, 255, 0.5));
   animation: id-scan 4.5s ease-in-out infinite alternate;
 }
 @keyframes id-scan {
@@ -468,7 +469,7 @@ main {
   font-size: 0.82rem;
 }
 .id-status {
-  color: var(--mint);
+  color: var(--lilac);
 }
 .id-details {
   display: grid;
@@ -494,11 +495,11 @@ main {
   height: 26px;
   background: repeating-linear-gradient(
     90deg,
-    var(--mint) 0 2px,
+    var(--white) 0 2px,
     transparent 2px 4px,
-    var(--mint) 4px 5px,
+    var(--white) 4px 5px,
     transparent 5px 8px,
-    var(--mint) 8px 12px,
+    var(--white) 8px 12px,
     transparent 12px 14px
   );
 }
@@ -579,7 +580,7 @@ main {
   border-radius: 24px;
   background: var(--bg);
   color: var(--fg);
-  box-shadow: 0 -12px 50px rgba(1, 1, 13, 0.3);
+  box-shadow: 0 -10px 44px rgba(45, 20, 130, 0.17);
 }
 .card-art {
   position: relative;
@@ -703,7 +704,7 @@ a:hover {
   border-radius: 50%;
   background: var(--onyx);
   box-shadow:
-    0 0 0 2px var(--mint),
+    0 0 0 2px var(--white),
     0 0 60px 14px rgba(99, 49, 251, 0.75);
 }
 .orbit-ring {
@@ -748,7 +749,7 @@ a:hover {
 }
 .orbit-chip-inner:hover,
 .orbit-chip-inner.is-active {
-  background: var(--mint);
+  background: var(--white);
   color: var(--onyx);
 }
 .orbit-ring[data-paused="true"],
@@ -821,13 +822,16 @@ a:hover {
   min-height: 54px;
   padding: 0 1.9rem;
   border-radius: 99px;
-  background: var(--mint);
-  color: var(--onyx);
+  background: var(--onyx);
+  color: #fff;
   font-weight: 500;
-  transition: background 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 .contact form button:hover {
   background: #fff;
+  color: var(--onyx);
 }
 .contact form button:disabled {
   opacity: 0.5;
@@ -849,6 +853,7 @@ a:hover {
   height: calc((var(--loop) + 1) * 100vh);
 }
 .loop-sheet {
+  overflow: clip;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -863,7 +868,7 @@ a:hover {
 .loop-sheet button {
   position: absolute;
   top: min(calc(var(--y) + var(--r) + 52px), 100vh - 4.5rem);
-  left: var(--x);
+  left: var(--x, 50%);
   min-height: 48px;
   padding: 0 1.4rem;
   color: var(--fg);
@@ -911,7 +916,7 @@ a:hover {
   font-size: 0.92rem;
 }
 .dock > button:hover {
-  border-color: var(--mint);
+  border-color: var(--lilac);
 }
 .panel {
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -933,7 +938,7 @@ a:hover {
 }
 .gravity input {
   width: 100%;
-  accent-color: var(--mint);
+  accent-color: var(--lilac);
   cursor: pointer;
 }
 .shell {
@@ -957,7 +962,7 @@ a:hover {
   color: var(--soft);
 }
 .shell-log .system {
-  color: var(--mint);
+  color: var(--lilac);
 }
 .shell form {
   display: flex;

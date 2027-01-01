@@ -1,0 +1,70 @@
+/*
+ * Turns scroll position into a picture.
+ *
+ *   journey 0.00 - 0.22  the headline is swallowed, word by word
+ *   journey 0.18 - 0.46  the disc sinks into a funnel and the core ignites
+ *   journey 0.46 - 0.52  through the flash
+ *   journey 0.50 - 0.90  inside: projects spiral into the centre
+ *   journey 0.88 - 1.00  light opens from the centre and becomes the page
+ *   loop    0.00 - 1.00  the hole opens in the page, back to journey 0
+ */
+export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const ramp = (a, b, v) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+// Each shot is a camera and a mood. x, y place the hole on screen (-1 to 1)
+const REST = { x: 0.34, y: -0.3, pitch: 0.27, dist: 2.5, lift: 0, pull: 0.1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.42 };
+const PLUNGE = { x: 0, y: -0.05, pitch: 0.52, dist: 2.0, lift: -0.35, pull: 1.15, trail: 0.85, arms: 0, glow: 1.5, flash: 0, dim: 0.85 };
+const INSIDE = { x: 0, y: 0, pitch: 1.5, dist: 2.7, lift: 0, pull: 0.55, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 0.95 };
+const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, dist: 2.3, lift: 0, pull: 0.5, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.5 };
+
+const mix = (a, b, t) =>
+  Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k], b[k], t)]));
+
+export function journeyShot(p, portrait) {
+  const rest = portrait ? { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1 } : REST;
+  if (p < 0.5) {
+    const shot = mix(rest, PLUNGE, ramp(0.1, 0.46, p));
+    shot.glow = lerp(rest.glow, 1.5, Math.pow(ramp(0.2, 0.48, p), 2.5));
+    shot.flash = ramp(0.42, 0.49, p);
+    return shot;
+  }
+  const t = ramp(0.5, 1, p);
+  return {
+    ...INSIDE,
+    dist: lerp(3.0, 1.7, t),
+    glow: lerp(0.05, 0.9, ramp(0.8, 0.95, p)),
+    flash: 1 - ramp(0.5, 0.56, p),
+  };
+}
+
+export const deepShot = (t) => ({
+  ...DEEP,
+  x: lerp(0.45, 0.62, t),
+  pitch: lerp(1.25, 0.8, t),
+});
+
+/* Where the mouth of the funnel lands on screen. Everything falls to here. */
+export function corePoint(shot, zoom) {
+  const depth = -shot.pull - shot.lift;
+  const z = shot.dist - depth * Math.sin(shot.pitch);
+  return {
+    coreX: shot.x,
+    coreY: shot.y + (zoom * depth * Math.cos(shot.pitch)) / z,
+  };
+}
+
+/* Anything swallowed follows the same path: round and in, shrinking. */
+export function swallow(el, dx, dy, t, turn) {
+  const keep = Math.pow(1 - t, 1.35);
+  const ang = turn * t * t;
+  const c = Math.cos(ang) * keep;
+  const s = Math.sin(ang) * keep;
+  const x = dx * c - dy * s;
+  const y = dx * s + dy * c;
+  el.style.transform = `translate(${x - dx}px, ${y - dy}px) rotate(${ang}rad) scale(${keep})`;
+  el.style.opacity = 1 - ramp(0.82, 0.98, t);
+}

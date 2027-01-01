@@ -1,66 +1,51 @@
-import { useState } from "react";
-import useReveal from "../hooks/useReveal";
-import useInView from "../hooks/useInView";
-import MoonDial from "./MoonDial";
+import { useEffect, useRef } from "react";
 import OperatorId from "./OperatorId";
-import DecryptText from "./DecryptText";
-import TelemetryStrip from "./TelemetryStrip";
-import SkillOrbit from "./SkillOrbit";
-import skills from "../data/skills";
+import site from "../data/site";
 
+const STATEMENT =
+  "I specialize in the intersection where high-level software architecture meets low-level hardware control.";
 
-// Each string is one paragraph. They decrypt one after another.
 const bio = [
-  "I am a Computer Engineering undergraduate at PHINMA COC and the Secretary of the CpE Student Body Organization. I specialize in the intersection where high-level software architecture meets low-level hardware control.",
-  "My work revolves around building systems that solve tangible problems from architecting AERIS, a full-stack student information and AI-advising platform, to prototyping AquaReserve, an automated ESP32-driven rainwater harvesting and UV-C sterilization system. I don't just want to write code; I want to understand the physical circuits and state-machine logic executing it.",
+  "I am a Computer Engineering undergraduate at PHINMA COC and the Secretary of the CpE Student Body Organization.",
+  "My work revolves around building systems that solve tangible problems, from architecting AERIS, a full-stack student information and AI-advising platform, to prototyping AquaReserve, an automated ESP32-driven rainwater harvesting and UV-C sterilization system. I don't just want to write code; I want to understand the physical circuits and state-machine logic executing it.",
   "Whether I am breadboarding 7400-series logic gates, theorycrafting complex system mechanics and damage formulas, or pacing myself through a 10-week half-marathon training block, my approach remains the same: break the system down to its core components, optimize the variables, and build it back up to run flawlessly.",
 ];
 
 export default function About() {
-  const ref = useReveal();
+  const ref = useRef(null);
 
-  // Decrypt sequencing: paragraph i starts once the bio is on screen
-  // AND paragraph i-1 has finished.
-  const [bioRef, bioInView] = useInView({ threshold: 0.25 });
-  const [step, setStep] = useState(0);
+  // The statement inks in, word by word, as it crosses the screen
+  useEffect(() => {
+    const el = ref.current;
+    const words = [...el.children];
+    const ink = () => {
+      const { top } = el.getBoundingClientRect();
+      const t = (window.innerHeight * 0.85 - top) / (window.innerHeight * 0.55);
+      words.forEach((word, i) => word.classList.toggle("on", t > i / words.length));
+    };
+    ink();
+    window.addEventListener("scroll", ink, { passive: true });
+    return () => window.removeEventListener("scroll", ink);
+  }, []);
 
   return (
-    <section id="about" className="section tone-night">
-      <MoonDial />
-      <div className="container reveal" ref={ref}>
-        <p className="label">01 / About</p>
-        <h2 className="section-title">
-          About <em>me</em>
-        </h2>
-
+    <section id="about" className="sheet about">
+      <div className="wrap">
+        <h2 className="tag">About</h2>
+        <p className="statement" ref={ref}>
+          {STATEMENT.split(" ").map((word, i) => (
+            <span key={i}>{word} </span>
+          ))}
+        </p>
         <div className="about-grid">
-          {/* Left column: decrypting bio + telemetry */}
-          <div className="about-left">
-            <div className="about-text" ref={bioRef}>
-              {bio.map((text, i) => (
-                <DecryptText
-                  key={i}
-                  text={text}
-                  active={bioInView && step >= i}
-                  onDone={() => setStep((s) => Math.max(s, i + 1))}
-                />
-              ))}
-            </div>
-
-            <TelemetryStrip />
-          </div>
-
-          {/* Right column: interactive ID card + skill orbit */}
-          <div className="about-right">
-            <OperatorId />
-
-            <div className="skills-panel tone-night">
-              <div className="panel-header">
-                <span className="panel-title">// CORE_MODULES</span>
-                <span className="status-indicator">ONLINE</span>
-              </div>
-              <SkillOrbit skills={skills} />
-            </div>
+          <OperatorId />
+          <div className="bio">
+            {bio.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            <p className="now">
+              <b>Currently</b> {site.currently}
+            </p>
           </div>
         </div>
       </div>

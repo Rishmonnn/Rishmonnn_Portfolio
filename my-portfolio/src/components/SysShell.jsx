@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import projectsData from "../data/projects";
 import experienceData from "../data/experience";
+import { channels } from "../data/site";
 
 export default function SysShell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,7 +16,9 @@ export default function SysShell() {
 
   useEffect(() => {
     if (isOpen) {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      // Scroll the log only, never the page behind it
+      const log = bottomRef.current?.parentElement;
+      if (log) log.scrollTop = log.scrollHeight;
     }
   }, [history, isOpen]);
 
@@ -52,8 +55,7 @@ export default function SysShell() {
           .join("\n");
         break;
       case "contact":
-        response =
-          "EMAIL: you@example.com\nGITHUB: github.com/your-username\nLINKEDIN: linkedin.com/in/your-username";
+        response = channels.map((c) => `${c.label}: ${c.text}`).join("\n");
         break;
       case "clear":
         setHistory([]);
@@ -72,110 +74,33 @@ export default function SysShell() {
   };
 
   return (
-    <div className="hud hud-left">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="btn hud-btn"
-      >
-        {isOpen ? "Close Terminal [X]" : ">_ Terminal"}
-      </button>
-
+    <div className="dock dock-left">
       {isOpen && (
-        <div
-          style={{
-            position: "absolute",
-            bottom: "60px",
-            left: 0,
-            width: "min(460px, 90vw)",
-            height: "340px",
-            background: "var(--panel)",
-            border: "1px solid var(--line)",
-            backdropFilter: "blur(12px)",
-            padding: "1.2rem",
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.75rem",
-            color: "var(--ink)",
-            display: "flex",
-            flexDirection: "column",
-            boxShadow: "0 20px 40px rgba(3, 8, 50, 0.6)",
-          }}
-        >
-          <div
-            style={{
-              color: "var(--volt)",
-              marginBottom: "0.8rem",
-              borderBottom: "1px solid var(--line)",
-              paddingBottom: "0.4rem",
-              display: "flex",
-              justifyContent: "space-between",
-            }}
-          >
-            <span>// SYS-SHELL INTERACTIVE CONSOLE</span>
-            <span
-              style={{ cursor: "pointer", color: "var(--muted)" }}
-              onClick={() => setHistory([])}
-            >
-              [CLEAR]
-            </span>
-          </div>
-
-          <div
-            style={{
-              flex: 1,
-              overflowY: "auto",
-              display: "grid",
-              gap: "0.6rem",
-              marginBottom: "0.8rem",
-            }}
-          >
+        <div className="panel shell">
+          <div className="shell-log">
             {history.map((item, i) => (
-              <div
-                key={i}
-                style={{
-                  whiteSpace: "pre-wrap",
-                  color:
-                    item.type === "user"
-                      ? "var(--ink)"
-                      : item.type === "system"
-                        ? "var(--volt)"
-                        : "var(--soft)",
-                }}
-              >
+              <p key={i} className={item.type}>
                 {item.text}
-              </div>
+              </p>
             ))}
             <div ref={bottomRef} />
           </div>
-
-          <form
-            onSubmit={handleCommand}
-            style={{
-              display: "flex",
-              gap: "0.5rem",
-              borderTop: "1px solid var(--line)",
-              paddingTop: "0.8rem",
-            }}
-          >
-            <span style={{ color: "var(--volt)" }}>$</span>
+          <form onSubmit={handleCommand}>
+            <span aria-hidden="true">$</span>
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="type a command..."
-              style={{
-                background: "transparent",
-                border: "none",
-                outline: "none",
-                color: "var(--ink)",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.75rem",
-                flex: 1,
-              }}
+              placeholder="type a command"
+              aria-label="Terminal command"
               autoFocus
             />
           </form>
         </div>
       )}
+      <button onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen}>
+        {isOpen ? "Close" : "Terminal"}
+      </button>
     </div>
   );
 }

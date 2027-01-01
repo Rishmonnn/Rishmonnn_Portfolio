@@ -7,26 +7,9 @@ import {
   useReducedMotion,
 } from "motion/react";
 import useReveal from "../hooks/useReveal";
+import { channels } from "../data/site";
 import profileImg from "../assets/profile.jpg";
 
-/* ---------- EDIT THESE ---------- */
-
-// Same placeholders as Contact.jsx. Replace with your real links.
-const CHANNELS = [
-  { key: "COMMS", label: "you@example.com", href: "mailto:you@example.com" },
-  {
-    key: "SOURCE",
-    label: "github.com/your-username",
-    href: "https://github.com/your-username",
-    external: true,
-  },
-  {
-    key: "NETWORK",
-    label: "linkedin.com/in/your-username",
-    href: "https://linkedin.com/in/your-username",
-    external: true,
-  },
-];
 
 /* ---------- feel (tweak these) ---------- */
 const MAX_TILT = 12; // degrees the card leans toward the cursor
@@ -41,7 +24,6 @@ function Sheen({ position }) {
         style={{ backgroundPosition: position }}
         aria-hidden="true"
       />
-      <div className="id-glint" aria-hidden="true" />
     </>
   );
 }
@@ -110,7 +92,7 @@ export default function OperatorId() {
           >
             {/* ================= FRONT ================= */}
             <div
-              className="id-face id-front operator-id landscape tone-volt"
+              className="id-face id-front operator-id landscape"
               aria-hidden={flipped}
             >
               <div className="id-punch-hole"></div>
@@ -173,7 +155,7 @@ export default function OperatorId() {
 
             {/* ================= BACK ================= */}
             <div
-              className="id-face id-back operator-id landscape tone-volt"
+              className="id-face id-back operator-id landscape"
               aria-hidden={!flipped}
             >
               <div className="id-punch-hole"></div>
@@ -193,18 +175,17 @@ export default function OperatorId() {
               </div>
 
               <ul className="id-channels">
-                {CHANNELS.map((channel) => (
-                  <li key={channel.key}>
-                    <span className="id-label">{channel.key}</span>
+                {channels.map((channel) => (
+                  <li key={channel.label}>
+                    <span className="id-label">{channel.label}</span>
                     <a
                       className="id-link"
                       href={channel.href}
                       tabIndex={flipped ? 0 : -1}
-                      {...(channel.external
-                        ? { target: "_blank", rel: "noreferrer" }
-                        : {})}
+                      target="_blank"
+                      rel="noreferrer"
                     >
-                      {channel.label}
+                      {channel.text.replace(/^https?:\/\//, "")}
                     </a>
                   </li>
                 ))}

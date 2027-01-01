@@ -35,7 +35,7 @@ const skills = [
     name: "HTML5 Canvas",
     short: "Canvas",
     ring: 1,
-    note: "The moon and lightning you just flew through.",
+    note: "Interactive visuals, including earlier versions of this site.",
   },
   {
     name: "Systems Architecture",

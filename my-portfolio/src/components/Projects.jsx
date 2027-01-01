@@ -1,33 +1,24 @@
 import { useState } from "react";
 import projects from "../data/projects";
-import ProjectCard from "./ProjectCard";
-import MoonDial from "./MoonDial";
+import Swirl from "./Swirl";
 
 const categories = ["All", ...new Set(projects.map((p) => p.category))];
 
 export default function Projects() {
   const [active, setActive] = useState("All");
-  const visible =
-    active === "All"
-      ? projects
-      : projects.filter((project) => project.category === active);
+  const visible = projects.filter(
+    (p) => active === "All" || p.category === active,
+  );
 
   return (
-    <section id="projects" className="section tone-night">
-      <MoonDial style={{ top: "22%", right: "auto", left: "-18%" }} />
-
-      <div className="container projects-layout">
-        {/* STICKY SIDEBAR: Stays pinned on desktop */}
-        <div className="projects-sticky-sidebar">
-          <p className="label">03 / Projects</p>
-          <h2 className="section-title">
-            Selected <em>works</em>
-          </h2>
+    <section id="projects" className="sheet work">
+      <div className="wrap">
+        <div className="work-head">
+          <h2 className="big">Selected works</h2>
           <div className="filters" role="group" aria-label="Filter projects">
             {categories.map((category) => (
               <button
                 key={category}
-                className={`filter-btn ${active === category ? "active" : ""}`}
                 onClick={() => setActive(category)}
                 aria-pressed={active === category}
               >
@@ -37,10 +28,36 @@ export default function Projects() {
           </div>
         </div>
 
-        {/* SCROLL CONTENT: Cards slide up beside the pinned sidebar */}
-        <div className="projects-scroll-content">
+        {/* Cards pin to the top and stack on each other as you scroll */}
+        <div className="stack">
           {visible.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+            <article className="card" key={project.id} style={{ "--i": i }}>
+              {/* Swap for <img src=... alt=... /> when you have a screenshot */}
+              <div className="card-art">
+                <Swirl seed={projects.indexOf(project) + 1} />
+              </div>
+              <div className="card-body">
+                <p className="card-meta">
+                  <span>{project.category}</span>
+                  <span>{project.year}</span>
+                </p>
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+                <ul>
+                  {project.tech.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p className="card-links">
+                  <a href={project.live} target="_blank" rel="noreferrer">
+                    See it live
+                  </a>
+                  <a href={project.code} target="_blank" rel="noreferrer">
+                    Read the code
+                  </a>
+                </p>
+              </div>
+            </article>
           ))}
         </div>
       </div>

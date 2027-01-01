@@ -1,1054 +1,339 @@
 /* ================= TOKENS ================= */
-/*
- * Three colours: onyx, indigo, mint. Put a tone class on any section, card
- * or panel and everything inside picks up its colours.
- *   night  onyx black (the default)
- *   volt   electric indigo
- *   mint   tropical mint. Use it sparingly, it is the accent
- */
 :root {
-  --onyx: #01010d;
-  --indigo: #6331fb;
-  --mint: #88f9c0;
-  --font-poster: "Anton", "Archivo Narrow", Impact, sans-serif;
-  --font-script: "Playfair Display", "Bodoni MT", Georgia, serif;
-  --font-display: "Archivo", "Inter Tight", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
-  --nav-height: 76px;
+  --paper: #f2f3f3;
+  --ink: #0a0a0c;
+  --void: #050506;
+  --hot: #ff4b1f; /* one spark of colour. Use it in tiny amounts */
+  --sans: "Geist", "Inter", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gutter: clamp(1.25rem, 3vw, 2.75rem);
+  --round: clamp(20px, 2.6vw, 40px);
 }
-:root,
-.tone-night {
-  --bg: var(--onyx);
-  --panel: #0d0a22;
-  --ink: #ffffff;
-  --soft: #d2ccea;
-  --muted: #a49cc8;
-  --volt: var(--mint); /* accent for text, rules and glows */
-  --fill: var(--mint); /* solid buttons */
-  --on-fill: var(--onyx);
-  --line: rgba(160, 135, 255, 0.28);
-  color: var(--ink);
-}
-.tone-volt {
-  --bg: var(--indigo);
-  --panel: #4f20e0;
-  --ink: #ffffff;
-  --soft: #f0ebff;
-  --muted: #e2d9ff;
-  --volt: var(--mint);
-  --fill: var(--mint);
-  --on-fill: var(--onyx);
-  --line: rgba(255, 255, 255, 0.32);
-  color: var(--ink);
-}
-.tone-mint {
-  --bg: var(--mint);
-  --panel: #6fe6aa;
-  --ink: var(--onyx);
-  --soft: #10302a;
-  --muted: #1d4438;
-  --volt: #4a17e0;
-  --fill: var(--onyx);
-  --on-fill: var(--mint);
-  --line: rgba(1, 1, 13, 0.35);
-  color: var(--ink);
-}
+
 /* ================= BASE ================= */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-}
-* {
   margin: 0;
   padding: 0;
 }
 html {
   scroll-behavior: smooth;
-  background: var(--bg);
+  background: var(--void);
 }
 body {
-  font-family: var(--font-display);
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.6;
+  overflow-x: clip;
+  background: var(--void);
+  color: var(--paper);
+  font: 400 1.0625rem/1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 a {
   color: inherit;
-  text-decoration: none;
 }
-ul {
+ul,
+ol {
   list-style: none;
 }
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
 ::selection {
-  background: var(--fill);
-  color: var(--on-fill);
+  background: var(--hot);
+  color: #fff;
 }
 :focus-visible {
-  outline: 2px solid var(--volt);
-  outline-offset: 3px;
+  outline: 2px solid var(--hot);
+  outline-offset: 4px;
 }
-
-/* Page content sits above the fixed canvas (z-index 0) */
-main,
-.footer {
-  position: relative;
-  z-index: 1;
-}
-
-/* ================= LAYOUT ================= */
-.container {
-  position: relative;
-  z-index: 1;
-  width: min(1180px, 100% - 2.5rem);
+.wrap {
+  width: min(1480px, 100% - var(--gutter) * 2);
   margin-inline: auto;
 }
-.section {
-  position: relative;
-  padding: 8rem 0;
-  scroll-margin-top: var(--nav-height);
-  overflow-x: clip;
-  background: var(--bg);
-}
-/* Torn, lightning-shaped top edge */
-.edge-bolt::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - 1px);
-  height: clamp(28px, 5vw, 72px);
-  background: var(--bg);
-  clip-path: polygon(0 62%, 9% 20%, 8% 58%, 21% 8%, 20% 66%, 34% 30%, 33% 74%, 49% 0, 47% 60%, 62% 26%, 61% 70%, 76% 10%, 75% 56%, 89% 24%, 88% 64%, 100% 18%, 100% 100%, 0 100%);
-}
-.label {
-  font-size: 0.75rem;
+.big {
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 7vw, 6.5rem);
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.section-title {
-  margin: 0.75rem 0 3rem;
-  font-family: var(--font-poster);
-  font-weight: 400;
-  font-size: clamp(3.4rem, 10vw, 7.5rem);
   line-height: 0.98;
-  text-transform: uppercase;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
 }
-.section-title em {
-  font-family: var(--font-script);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 0.86em;
-  letter-spacing: -0.03em;
-  text-transform: lowercase;
-}
-
-/* ================= BUTTONS ================= */
-.btn {
-  display: inline-flex;
+.tag {
+  display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.9rem 1.6rem;
-  border: 1px solid var(--volt);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background 0.25s,
-    color 0.25s,
-    border-color 0.25s,
-    transform 0.25s;
+  padding-top: 1rem;
+  border-top: 1px solid currentColor;
+  font-size: 1rem;
+  font-weight: 500;
 }
-.btn:hover {
-  transform: translateY(-2px);
-}
-.btn-primary {
-  background: var(--fill);
-  border-color: var(--fill);
-  color: var(--on-fill);
-}
-.btn-primary:hover {
-  background: #fff;
-  border-color: #fff;
-  color: var(--onyx);
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
+.tag::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hot);
 }
 
-/* ================= STORM CANVAS ================= */
-.storm-canvas {
+/* ================= LAYERS =================
+   cosmos   fixed, always at the back
+   sheets   opaque paper sliding over it
+   gaps     #home, .deep and #loop let the cosmos show */
+main,
+.footer,
+#loop {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.sheet,
+.deep .wrap {
+  pointer-events: auto;
+}
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+}
+#home {
+  height: calc((var(--journey) + 1) * 100vh);
+}
+
+main {
+  overflow-x: clip; /* tilted cards may poke out, the page must not widen */
+}
+
+/* ================= COSMOS ================= */
+.cosmos {
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(#050506 30%, #17181b);
+  perspective: 1100px;
+}
+.cosmos canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
+}
+.hero-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 13vh;
+  text-align: center;
+}
+.hero-title h1 {
+  font-size: clamp(2.35rem, 7.3vw, 7.75rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.hero-title .line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.24em;
+}
+.hero-title [data-word] {
+  display: inline-block;
+  will-change: transform;
+}
+.hero-title p {
+  position: absolute;
+  bottom: 2.1rem;
+  font-size: 0.95rem;
+}
+.debris > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.shard {
+  display: grid;
+  grid-template: 1fr auto / 1fr auto;
+  align-items: end;
+  width: 340px;
+  aspect-ratio: 16 / 11;
+  padding: 1.1rem 1.25rem;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+.shard .swirl {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 66%;
+  background: #24262b;
+}
+.shard b {
+  grid-area: 2 / 1;
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.shard span {
+  grid-area: 2 / 2;
+  font-size: 0.85rem;
+}
+.shard-word {
+  font-size: 2.4rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.iris {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.swirl {
+  width: 100%;
+  height: 100%;
+  stroke: #fff;
+}
+.swirl .hot {
+  stroke: var(--hot);
 }
 
 /* ================= NAVBAR ================= */
 .navbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  height: var(--nav-height);
-  border-bottom: 1px solid transparent;
-  transition:
-    background 0.3s,
-    border-color 0.3s;
-}
-.navbar.solid {
-  background: rgba(1, 1, 13, 0.92);
-  backdrop-filter: blur(12px);
-  border-color: var(--line);
-}
-.nav-inner {
-  height: 100%;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  padding: 1rem var(--gutter);
+  font-size: 0.95rem;
+  font-weight: 500;
+  pointer-events: none;
 }
-.navbar .container {
-  width: min(1560px, 100% - 5rem); /* lines up with the hero */
+/* Solid pills, so they read over black, white and moving trails alike */
+.logo,
+.navbar nav,
+.menu-btn {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 99px;
+  background: rgba(10, 10, 12, 0.92);
+  color: #fff;
+  pointer-events: auto;
 }
 .logo {
-  display: block;
-  line-height: 0;
+  padding: 0.6rem 1.2rem;
 }
-.storm-mark {
-  width: 36px;
-  height: 36px;
-  overflow: visible;
-}
-.mark-bolt {
-  fill: var(--volt);
-  stroke: var(--onyx);
-  stroke-width: 2.5;
-  paint-order: stroke;
-}
-.logo:hover {
-  color: var(--volt);
-}
-.nav-links {
-  flex: 1;
+.navbar nav {
   display: flex;
-  align-items: center;
-  gap: 2.5rem;
-  margin-left: 3rem;
+  padding: 0 0.35rem;
 }
-.nav-links a {
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transition: color 0.2s;
+.navbar nav a {
+  padding: 0.6rem 0.95rem;
 }
-.nav-links a:hover {
-  color: var(--volt);
+.navbar nav a:hover {
+  color: #ff8a68;
 }
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-@media (min-width: 769px) {
-  .nav-right {
-    display: none;
-  }
-  .nav-cta {
-    margin-left: auto;
-  }
-  .nav-cta a {
-    padding: 0.6rem 1.5rem;
-    border: 1px solid var(--volt);
-    border-radius: 999px;
-  }
-  .nav-cta a:hover {
-    background: var(--volt);
-    color: var(--onyx);
-  }
+.navbar a,
+.menu a {
+  text-decoration: none;
 }
 .menu-btn {
   display: none;
-  width: 40px;
-  height: 40px;
-  background: none;
-  border: 1px solid var(--line);
-  color: var(--ink);
-  font-size: 1.1rem;
-  cursor: pointer;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  font-weight: 500;
 }
-.progress-bar {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 2px;
-  background: var(--volt);
-  transform-origin: 0 50%;
-}
-
-/* ================= HERO ================= */
-.hero-runway {
-  position: relative;
-}
-
-.hero-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  margin-top: calc(var(--nav-height) * -1); /* the sky runs up behind the navbar */
-  overflow: hidden;
-}
-.eclipse {
-  position: absolute;
+.menu {
+  position: fixed;
   inset: 0;
-  background: var(--onyx);
-  pointer-events: none;
-}
-.hero-grid {
-  position: absolute;
-  inset: calc(var(--nav-height) + 1rem) 0 9.5rem;
-  width: min(1560px, 100% - 5rem);
-  margin-inline: auto;
+  z-index: 40;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(1rem, 3vh, 2.25rem);
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding: 6rem var(--gutter) 3rem;
+  background: var(--void);
+  visibility: hidden;
+  clip-path: circle(0 at 50% 50%);
+  transition:
+    clip-path 0.5s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0.5s;
 }
-/* The name splits around the moon: left half high, right half lower */
-.hero-name {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  font-size: clamp(5rem, min(11.2vw, 23vh), 13rem);
-  font-weight: 400;
-  line-height: 1;
+.menu.open {
+  visibility: visible;
+  clip-path: circle(120% at 50% 50%);
 }
-.hero-name b,
-.hero-name i {
-  display: block;
-}
-.hero-name b {
-  font-family: var(--font-poster);
-  font-weight: 400;
-  line-height: 1.08;
-  text-transform: uppercase;
-}
-.hero-name i {
-  margin-top: -0.12em;
-  font-family: var(--font-script);
+.menu a {
+  font-size: clamp(2.8rem, 14vw, 5rem);
   font-weight: 500;
-  font-size: 0.68em;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-.hero-right {
-  margin-top: 0.42em;
-  text-align: right;
-}
-.hero-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 2rem;
-}
-.hero-role {
-  max-width: 34ch;
-  margin-bottom: 1.5rem;
-  font-size: 1.05rem;
-  line-height: 1.5;
-}
-.hero-facts {
-  width: 250px;
-  margin-top: 0.5rem;
-  font-size: 0.82rem;
-}
-.hero-facts li {
-  padding: 0.6rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-}
-.hero-facts li:last-child {
-  border-bottom-color: var(--mint);
-}
-.hero-tools {
-  position: absolute;
-  inset: auto 0 1.9rem;
-  width: fit-content;
-  margin-inline: auto;
-  text-align: center;
-}
-.hero-tools p {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 0.5rem;
-  color: var(--mint);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.hero-tools p::before,
-.hero-tools p::after {
-  content: "";
-  width: 36px;
-  height: 1px;
-  background: var(--mint);
-}
-.hero-tools ul {
-  display: flex;
-}
-.hero-tools li {
-  padding: 0 1.6rem;
-  font-weight: 700;
-  font-size: 1.2rem;
-  line-height: 1.4;
-}
-.hero-tools li + li {
-  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
 }
 
 /* ================= ABOUT ================= */
+.about {
+  padding: 7rem 0 8rem;
+}
+.statement {
+  margin: 3rem 0 clamp(4rem, 9vw, 8rem);
+  max-width: 19ch;
+  font-size: clamp(2.3rem, 6.6vw, 6.4rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.statement span {
+  opacity: 0.16;
+  transition: opacity 0.35s;
+}
+.statement span.on {
+  opacity: 1;
+}
 .about-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 4rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
   align-items: start;
 }
-/* On the visible copy only: on the parent, it would also paint the
-   screen-reader copy and double up the first line. */
-.about-text .decrypt-live {
-  display: block;
-  /* A charge runs down the text: a band of mint over the ink */
-  background: linear-gradient(
-    180deg,
-    var(--soft) 40%,
-    var(--mint) 47%,
-    #ffffff 50%,
-    var(--mint) 53%,
-    var(--soft) 60%
-  );
-
-  /* 300% height gives the vertical band plenty of room to fall cleanly */
-  background-size: 100% 300%;
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-
-  /* Uses your vertical drop animation */
-  animation: scanline-drop 10s linear infinite;
+.bio {
+  display: grid;
+  gap: 1.3rem;
+  max-width: 60ch;
 }
-
-@keyframes scanline-drop {
-  0% {
-    background-position: 0% 0%;
-  }
-  100% {
-    background-position: 0% 100%;
-  }
-}
-
-.skills-label {
-  margin-bottom: 1rem;
-}
-.skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-.skill {
-  padding: 0.45rem 0.9rem;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  transition:
-    border-color 0.2s,
-    color 0.2s;
-}
-.skill:hover {
-  border-color: var(--volt);
-  color: var(--volt);
-}
-
-/* ================= ABOUT ENHANCEMENTS ================= */
-
-/* ================= OPERATOR ID CARD ================= */
-.operator-id.landscape {
-  position: relative;
-  background: var(--panel);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--line);
-  padding: 2.5rem 1.5rem 1.5rem;
-  width: 100%;
-  max-width: 100%;
-  border-top: 4px solid var(--volt);
-  box-shadow: 0 30px 60px rgba(1, 1, 13, 0.45);
-  font-family: var(--font-mono);
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.id-punch-hole {
-  position: absolute;
-  top: 0.6rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 45px;
-  height: 6px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.id-main-content {
-  display: flex;
-  gap: 1.5rem;
-  align-items: stretch;
-}
-
-.operator-id.landscape .id-photo-container {
-  width: 110px;
-  flex-shrink: 0;
-  aspect-ratio: 3 / 4;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  position: relative;
-  overflow: hidden;
-}
-
-/* Locks the container to a strict 1:1 square shape */
-.operator-id.landscape .id-photo-container {
-  width: 140px; /* Increased to make the photo wider and larger overall */
-  flex-shrink: 0;
-  align-self: flex-start; /* Prevents Flexbox from stretching it vertically */
-  aspect-ratio: 3 / 4; /* Restores the exact 3x4 shape */
-  border: 1px solid var(--line);
-  background: var(--panel);
-  position: relative;
-  overflow: hidden;
-  border-radius: 4px;
-}
-
-/* Ensures the photo crops perfectly and displays in full color */
-.id-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  /* The grayscale filter has been removed so your photo appears in full color */
-}
-
-.crosshair-x {
-  position: absolute;
-  width: 100%;
-  height: 1px;
-  background: var(--line);
-}
-.crosshair-y {
-  position: absolute;
-  width: 1px;
-  height: 100%;
-  background: var(--line);
-}
-
-.photo-label {
-  font-size: 0.65rem;
-  color: var(--muted);
-  letter-spacing: 0.2em;
-  z-index: 2;
-}
-
-.id-data-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.id-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.7rem;
-  letter-spacing: 0.15em;
-  border-bottom: 1px dashed var(--line);
-  padding-bottom: 0.5rem;
-}
-
-.id-dept {
-  color: var(--muted);
-}
-.id-status {
-  color: var(--volt);
-}
-
-.id-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
-.id-data-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.id-label {
-  font-size: 0.65rem;
-  color: var(--muted);
-  letter-spacing: 0.15em;
-}
-
-.id-value {
-  font-size: 0.9rem;
-  color: var(--ink);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.volt-text {
-  color: var(--volt);
-}
-
-.id-footer-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.id-barcode {
-  flex: 1;
-  height: 24px;
-  background: repeating-linear-gradient(
-    to right,
-    var(--ink) 0,
-    var(--ink) 2px,
-    transparent 2px,
-    transparent 4px,
-    var(--ink) 4px,
-    var(--ink) 5px,
-    transparent 5px,
-    transparent 8px,
-    var(--ink) 8px,
-    var(--ink) 12px,
-    transparent 12px,
-    transparent 14px
-  );
-  opacity: 0.8;
-}
-
-.id-serial {
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.about-text {
-  position: relative;
-  padding-left: 2rem;
-}
-
-/* The vertical glowing trace next to your bio */
-.about-text::before {
-  content: "";
-  position: absolute;
-  top: 0.5rem;
-  bottom: 1.5rem;
-  left: 0;
-  width: 2px;
-  background: linear-gradient(
-    to bottom,
-    var(--volt) 0%,
-    color-mix(in srgb, var(--volt) 20%, transparent) 50%,
-    transparent 100%
-  );
-  box-shadow: 0 0 10px color-mix(in srgb, var(--volt) 30%, transparent);
-}
-
-/* Make the first paragraph stand out, but allow the glowing animation to show */
-/* Apply consistent spacing to all paragraphs */
-.about-text p {
-  margin-bottom: 1.5rem;
-}
-
-/* Remove the margin from the final paragraph so the bottom sits flush */
-.about-text p:last-child {
-  margin-bottom: 0;
-}
-
-/* Keep the first paragraph's unique font styling, but normalize its margin */
-.about-text p:first-of-type {
-  font-size: 1.1rem;
+.bio p:first-child {
+  font-size: 1.4rem;
   font-weight: 500;
-  line-height: 1.5;
-  margin-bottom: 1.5rem;
-  color: transparent;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
-/* HUD Panel for the Skills */
-.skills-panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 2rem;
-  border-top: 3px solid var(--volt);
-  box-shadow: 0 20px 40px rgba(1, 1, 13, 0.45);
+.now {
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(10, 10, 12, 0.2);
 }
-
-.panel-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1rem;
-  margin-bottom: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
+.now b {
+  margin-right: 0.5rem;
+  font-weight: 500;
+  color: #c22f08;
 }
 
-.panel-title {
-  color: var(--volt);
-}
-
-.status-indicator {
-  color: var(--volt);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* Blinking dot for the status indicator */
-.status-indicator::before {
-  content: "";
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--volt);
-  box-shadow: 0 0 8px var(--volt);
-  animation: pulse-status 2s infinite ease-in-out;
-}
-
-@keyframes pulse-status {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
-/* Enhance the skill tags to look like hardware chips */
-.skill {
-  background: var(--panel);
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-}
-
-/* Lunar calendar decoration */
-.dial-wrap {
-  position: absolute;
-  top: 2rem;
-  right: -14%;
-  width: min(820px, 110vw);
-  color: var(--volt);
-  opacity: 0.13;
-  pointer-events: none;
-}
-.dial {
-  display: block;
-  width: 100%;
-  animation: dial-turn 240s linear infinite;
-}
-@keyframes dial-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ================= PROJECTS ================= */
-
-/* Desktop layout: Side-by-side with sticky header */
-@media (min-width: 1024px) {
-  .projects-layout {
-    /* Swap the fixed 280px for a flexible fractional layout (approx 1/3 and 2/3) */
-    grid-template-columns: 1fr 2fr;
-    gap: 4rem;
-    align-items: start;
-  }
-
-  .projects-sticky-sidebar {
-    position: sticky;
-    top: calc(var(--nav-height) + 4rem);
-    z-index: 10;
-  }
-
-  /* Scale down the massive global heading specifically for this sidebar */
-  .projects-sticky-sidebar .section-title {
-    font-size: clamp(3rem, 6vw, 5.4rem);
-    hyphens: auto; /* Ensures long text breaks gracefully on smaller laptops */
-  }
-}
-
-/* Base mobile layout: stacks normally */
-.projects-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3rem;
-}
-
-.projects-scroll-content {
-  display: grid;
-  gap: 4rem;
-}
-
-/* Override the default card-stage padding so grid handles spacing */
-.projects-scroll-content .card-stage {
-  padding: 0;
-}
-
-/* Desktop layout: Side-by-side with sticky header */
-@media (min-width: 1024px) {
-  .projects-layout {
-    grid-template-columns: 280px 1fr;
-    gap: 5rem;
-    align-items: start; /* CRITICAL: Prevents the sidebar from stretching, allowing it to stick */
-  }
-
-  .projects-sticky-sidebar {
-    position: sticky;
-    top: calc(var(--nav-height) + 4rem);
-    z-index: 10;
-  }
-}
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-.filter-btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.filter-btn:hover {
-  color: var(--ink);
-  border-color: var(--ink);
-}
-.filter-btn.active {
-  background: var(--fill);
-  border-color: var(--fill);
-  color: var(--on-fill);
-}
-
-.card-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 8vh 0;
-  perspective: 1400px; /* gives the tilt its 3D depth */
-}
-.pcard {
-  width: min(1040px, 100%);
-  min-height: 60vh;
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem 2rem 2rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 40px 80px rgba(1, 1, 13, 0.45);
-  will-change: transform;
-}
-.pcard.tone-volt,
-.pcard.tone-mint {
-  border-color: transparent;
-}
-.moon-badge {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-.badge-halo {
-  fill: #a688ff;
-  opacity: 0.28;
-}
-.badge-rim {
-  fill: none;
-  stroke: var(--mint);
-  stroke-width: 2.5;
-}
-.badge-bolt {
-  fill: var(--mint);
-  stroke: var(--onyx);
-  stroke-width: 5;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
-
-.pcard-top {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-}
-.pcard-main {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 2.5rem;
-  align-items: end;
-  padding-top: 2rem;
-}
-.pcard-title {
-  margin-bottom: 1rem;
-  font-family: var(--font-poster);
-  font-weight: 400;
-  font-size: clamp(2.8rem, 7vw, 5.6rem);
-  line-height: 1.02;
-  text-transform: uppercase;
-}
-.pcard-text p {
-  max-width: 44ch;
-  margin-bottom: 1.2rem;
-  opacity: 0.75;
-}
-.tech-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1.4rem;
-}
-.tech {
-  padding: 0.2rem 0.6rem;
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.project-links {
-  display: flex;
-  gap: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.project-links a {
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--volt);
-  transition: color 0.2s;
-}
-.project-links a:hover {
-  color: var(--volt);
-}
-
-/* ================= CONTACT ================= */
-.contact-wrap {
-  max-width: 640px;
-}
-.contact-intro {
-  margin-bottom: 2rem;
-  color: var(--soft);
-}
-.form .btn {
-  justify-content: center;
-}
-.form {
-  display: grid;
-  gap: 1.25rem;
-}
-.field {
-  display: grid;
-  gap: 0.4rem;
-}
-.field label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.field input,
-.field textarea {
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--panel);
-  color: var(--ink);
-  font: inherit;
-}
-.field input:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--volt);
-}
-.form-status {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-}
-.form-status.success {
-  color: var(--volt);
-}
-.form-status.error {
-  color: var(--volt);
-}
-.social-links {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 2.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-.social-links a {
-  border-bottom: 1px solid var(--volt);
-  transition: color 0.2s;
-}
-.social-links a:hover {
-  color: var(--volt);
-}
-
-/* ================= FOOTER ================= */
-.footer {
-  padding: 2.5rem 0;
-  text-align: center;
-  background: var(--panel);
-  border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* ================= SCROLL REVEAL (About, Contact) ================= */
+/* ================= ID CARD ================= */
 .reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -1060,361 +345,30 @@ main,
   opacity: 1;
   transform: none;
 }
-
-/* ================= EXPERIENCE (GIT COMMIT LOG) ================= */
-.commit-log {
-  position: relative;
-  max-width: 800px;
-}
-
-/* Base mobile layout: stacks normally */
-.experience-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3rem;
-}
-
-/* Desktop layout: Side-by-side with sticky header */
-@media (min-width: 1024px) {
-  .experience-layout {
-    grid-template-columns: 1fr 2fr; /* Matches the Projects section ratio */
-    gap: 4rem;
-    align-items: start; /* Prevents the sidebar from stretching */
-  }
-
-  .experience-sticky-sidebar {
-    position: sticky;
-    top: calc(var(--nav-height) + 4rem);
-    z-index: 10;
-  }
-
-  /* Scale down the heading to fit the sidebar */
-  .experience-sticky-sidebar .section-title {
-    font-size: clamp(3rem, 6vw, 5.4rem);
-    hyphens: auto;
-  }
-}
-
-/* The continuous vertical trace */
-.commit-track {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 8px;
-  width: 24px;
-  /* one zigzag, repeated: the timeline is a bolt */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 120'%3E%3Cpath d='M12 0 4 46l15-9L7 84l12-7-7 43' fill='none' stroke='%2388f9c0' stroke-width='2.5' stroke-linejoin='bevel'/%3E%3C/svg%3E")
-    center top / 24px 120px repeat-y;
-  z-index: 0;
-}
-
-.commit-node {
-  position: relative;
-  padding-left: 4rem;
-  padding-bottom: 4.5rem;
-  z-index: 1;
-}
-
-.commit-node:last-child {
-  padding-bottom: 0;
-}
-
-.commit-marker {
-  position: absolute;
-  left: 0;
-  top: -4px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--onyx);
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 6px var(--bg);
-  transition: box-shadow 0.3s;
-}
-.commit-marker svg {
-  display: block;
-  fill: #fff;
-}
-.commit-node:hover .commit-marker {
-  box-shadow:
-    0 0 0 6px var(--bg),
-    0 0 26px 10px var(--volt);
-}
-
-.commit-meta {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  margin-bottom: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.commit-rev {
-  color: var(--volt);
-  font-weight: 700;
-  letter-spacing: 0.15em;
-}
-
-.commit-date {
-  color: var(--muted);
-}
-
-.commit-role {
-  font-family: var(--font-poster);
-  font-size: 1.9rem;
-  font-weight: 400;
-  text-transform: uppercase;
-  line-height: 1.15;
-  margin-bottom: 0.3rem;
-}
-
-.commit-company {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin-bottom: 1.2rem;
-  letter-spacing: 0.05em;
-}
-
-.commit-desc {
-  font-size: 1.05rem;
-  color: var(--soft);
-  margin-bottom: 1.5rem;
-  line-height: 1.6;
-}
-
-/* Base mobile layout adjustments */
-@media (max-width: 768px) {
-  .commit-node {
-    padding-left: 3.75rem;
-  }
-}
-
-/* ================= RESPONSIVE ================= */
-@media (max-width: 768px) {
-  .section {
-    padding: 5rem 0;
-  }
-
-  .menu-btn {
-    display: inline-grid;
-    place-items: center;
-  }
-  .nav-links {
-    position: absolute;
-    top: var(--nav-height);
-    left: -1.25rem; /* out to the screen edges */
-    right: -1.25rem;
-    flex-direction: column;
-    align-items: stretch;
-    margin-left: 0;
-    gap: 0;
-    max-height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-    transition:
-      max-height 0.3s ease,
-      visibility 0.3s;
-  }
-  .nav-links.open {
-    max-height: 300px;
-    visibility: visible;
-  }
-  .nav-links a {
-    display: block;
-    padding: 1rem 1.5rem;
-  }
-  .about-grid {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-  .pcard {
-    padding: 1.25rem;
-  }
-  .pcard-main {
-    grid-template-columns: 1fr;
-  }
-  .moon-badge {
-    order: -1;
-    max-width: 200px;
-  }
-}
-
-/* ================= REDUCED MOTION ================= */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .dial,
-  .about-text .decrypt-live {
-    animation: none;
-  }
-}
-
-/* =====================================================================
-   ABOUT SECTION UPGRADE
-   Paste this whole block at the VERY BOTTOM of index.css.
-   It has to come last so it wins over the older About / ID-card rules.
-   ===================================================================== */
-
-/* ---------- shared helper: visible to screen readers only ---------- */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ---------- About layout ----------
-   These used to be inline styles in About.jsx. Inline styles beat your
-   mobile media query, so the grid never collapsed to one column on phones. */
-.about-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-}
-.about-left {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  height: 100%;
-}
-.about-right {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  height: 100%;
-}
-.skills-panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  margin-top: 0;
-}
-
-/* =====================================================================
-   4. DECRYPT-IN BIO
-   ===================================================================== */
-/* Real text (invisible) and the scrambling text share one grid cell, so the
-   paragraph reserves its final height and nothing jumps while it decodes. */
-.decrypt {
-  display: grid;
-}
-.decrypt > span[aria-hidden="true"] {
-  grid-area: 1 / 1;
-}
-.decrypt-sizer {
-  visibility: hidden;
-}
-
-/* =====================================================================
-   2. LIVE TELEMETRY STRIP
-   ===================================================================== */
-.telemetry {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.5rem 2rem;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--volt);
-  background: var(--panel);
-  box-shadow: 0 20px 40px rgba(1, 1, 13, 0.45);
-}
-.telemetry .panel-header {
-  margin-bottom: 0;
-}
-.telemetry-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-}
-.telemetry-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding-left: 0.9rem;
-  border-left: 1px solid var(--line);
-}
-.telemetry-value {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.telemetry-label {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.telemetry-now {
-  padding-top: 1rem;
-  border-top: 1px dashed var(--line);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--soft);
-}
-.telemetry-now-key {
-  margin-right: 0.6rem;
-  letter-spacing: 0.15em;
-  color: var(--volt);
-}
-.telemetry-caret {
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 0.3rem;
-  vertical-align: -0.12em;
-  background: var(--volt);
-  animation: caret-blink 1.1s steps(1) infinite;
-}
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* =====================================================================
-   1. INTERACTIVE ID CARD
-   ===================================================================== */
-.id-reveal {
-  width: 100%;
-}
 .id-scene {
-  perspective: 1400px; /* same depth cue as your project cards */
+  perspective: 1400px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .id-tilt {
   transform-style: preserve-3d;
-  will-change: transform;
 }
 .id-flip {
-  display: grid; /* front and back share one cell, so the card keeps one size */
+  display: grid; /* both faces share one cell, so the card keeps one size */
   transform-style: preserve-3d;
-  will-change: transform;
 }
 .id-face {
+  position: relative;
   grid-area: 1 / 1;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2.75rem 1.6rem 1.6rem;
+  border-radius: 22px;
+  background: linear-gradient(150deg, #26282c, #0a0a0c 55%);
+  color: #fff;
+  font-family: var(--mono);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -1424,94 +378,125 @@ main,
 .id-front {
   user-select: none;
 }
-/* backdrop-filter breaks backface-visibility in Safari/Chrome, so the faces
-   use a nearly solid background instead of the old glass blur. */
-.operator-id.landscape.id-face {
-  backdrop-filter: none;
-  background: var(--panel);
-}
-
-/* Small flip button in the top corner of each face */
-.id-flip-btn {
+.id-punch-hole {
   position: absolute;
-  top: 0.55rem;
-  right: 0.7rem;
-  z-index: 3;
-  padding: 0.15rem 0.45rem;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.15em;
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
-}
-.id-flip-btn:hover {
-  color: var(--volt);
-  border-color: var(--volt);
-}
-
-/* Photo overlay: your old crosshair classes had no parent rule, so give it one */
-.id-photo-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.crosshair-x {
-  top: 50%;
-  left: 0;
-}
-.crosshair-y {
-  top: 0;
+  top: 0.9rem;
   left: 50%;
+  width: 54px;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--paper);
+  transform: translateX(-50%);
 }
-
-/* Scanner line: a full-height box whose bottom edge glows, sliding up and down */
+.id-main-content {
+  display: flex;
+  gap: 1.5rem;
+}
+.id-photo-container {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  width: clamp(110px, 38%, 200px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.id-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .id-scan {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent 86%,
-    color-mix(in srgb, var(--volt) 28%, transparent) 96%,
-    var(--volt) 100%
-  );
-  transform: translateY(-100%);
-  animation: id-scan 3.6s ease-in-out infinite;
+  background: linear-gradient(transparent 88%, rgba(255, 255, 255, 0.5));
+  animation: id-scan 4.5s ease-in-out infinite alternate;
 }
 @keyframes id-scan {
-  0% {
-    transform: translateY(-100%);
-  }
-  50% {
-    transform: translateY(0);
-  }
-  100% {
+  from {
     transform: translateY(-100%);
   }
 }
-
-/* Holographic sheen (follows the cursor) + idle glint (sweeps on its own) */
-.id-holo,
-.id-glint {
+.id-data-section {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.id-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.82rem;
+}
+.id-status {
+  color: #ff8a68;
+}
+.id-details {
+  display: grid;
+  gap: 0.8rem;
+}
+.id-label {
+  display: block;
+  font-size: 0.78rem;
+  color: #a9abb2;
+}
+.id-value {
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+.id-footer-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: auto;
+}
+.id-barcode {
+  flex: 1;
+  height: 26px;
+  background: repeating-linear-gradient(
+    90deg,
+    #fff 0 2px,
+    transparent 2px 4px,
+    #fff 4px 5px,
+    transparent 5px 8px,
+    #fff 8px 12px,
+    transparent 12px 14px
+  );
+}
+.id-serial {
+  font-size: 0.78rem;
+  color: #a9abb2;
+}
+.id-flip-btn {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.7rem;
+  z-index: 3;
+  padding: 0.5rem;
+  font-size: 0.78rem;
+}
+.id-channels {
+  display: grid;
+  gap: 1rem;
+}
+.id-link {
+  word-break: break-all;
+}
+.id-holo {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.id-holo {
   background: linear-gradient(
     115deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.1) 42%,
-    color-mix(in srgb, var(--volt) 22%, transparent) 47%,
-    rgba(255, 255, 255, 0.22) 50%,
-    rgba(136, 249, 192, 0.2) 54%,
-    rgba(99, 49, 251, 0.2) 58%,
-    transparent 65%
+    transparent 38%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 62%
   );
   background-size: 300% 300%;
   opacity: 0;
@@ -1520,105 +505,185 @@ main,
 .id-scene:hover .id-holo {
   opacity: 1;
 }
-.id-glint {
-  background: linear-gradient(
-    105deg,
-    transparent 42%,
-    rgba(255, 255, 255, 0.1) 50%,
-    transparent 58%
-  );
-  transform: translateX(-100%);
-  animation: id-glint 7s ease-in-out 1.5s infinite;
-  transition: opacity 0.3s;
-}
-.id-scene:hover .id-glint {
-  opacity: 0;
-}
-@keyframes id-glint {
-  0% {
-    transform: translateX(-100%);
-  }
-  18%,
-  100% {
-    transform: translateX(100%);
-  }
-}
 
-/* Back of the card */
-.id-channels {
-  flex: 1;
+/* ================= WORK ================= */
+.work {
+  padding-bottom: 9rem;
+  border-radius: 0 0 var(--round) var(--round);
+}
+.work-head {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 3rem;
 }
-.id-channels li {
+.filters {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-.id-link {
-  align-self: flex-start;
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  color: var(--ink);
-  border-bottom: 1px solid var(--volt);
-  word-break: break-all;
-  transition: color 0.2s;
-}
-.id-link:hover {
-  color: var(--volt);
-}
-.id-back .id-barcode {
-  height: 32px;
-}
-
-/* =====================================================================
-   3. SKILLS AS AN ORBIT
-   ===================================================================== */
-.orbit-wrap {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 1.5rem;
 }
-.orbit {
-  --orbit-size: 400px; /* make this smaller if the About section feels too tall */
+.filters button {
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  color: #5c5e66;
+}
+.filters [aria-pressed="true"] {
+  border-color: var(--hot);
+  color: var(--ink);
+}
+.stack {
+  display: grid;
+  gap: 2rem;
+}
+.card {
+  position: sticky;
+  top: calc(5rem + var(--i) * 14px);
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  min-height: min(68vh, 620px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 -12px 50px rgba(10, 10, 12, 0.13);
+}
+.card-art {
   position: relative;
-  width: min(100%, var(--orbit-size));
+  min-height: 240px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, #26282d, #08080a 70%);
+}
+.card-art .swirl {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.card:hover .swirl {
+  transform: rotate(28deg) scale(1.12);
+}
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+}
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #5c5e66;
+}
+.card h3 {
+  margin-top: auto;
+  font-size: clamp(2.2rem, 4.6vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.card-body > p:not([class]) {
+  max-width: 44ch;
+}
+.card ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  color: #5c5e66;
+}
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(10, 10, 12, 0.14);
+  font-weight: 500;
+}
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+a:hover {
+  text-decoration-color: var(--hot);
+}
+
+/* ================= EXPERIENCE (the cosmos shows through) ================= */
+.deep {
+  padding: 9rem 0;
+  background: linear-gradient(
+    transparent,
+    rgba(5, 5, 6, 0.62) 18vh,
+    rgba(5, 5, 6, 0.62) calc(100% - 40vh),
+    transparent
+  );
+}
+.log {
+  margin-bottom: 9rem;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  padding: 2.5rem 0 3rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.log li:last-child {
+  border: 0;
+}
+.log h3 {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.log-where,
+.log-when,
+.log-tech {
+  color: #b4b6bd;
+}
+.log-where {
+  margin-top: 0.6rem;
+}
+.log-tech {
+  margin-top: 1rem;
+}
+
+/* ================= TOOLKIT ================= */
+.orbit-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  padding-top: 2rem;
+}
+.orbit {
+  position: relative;
+  width: min(100%, 640px);
   aspect-ratio: 1;
 }
 .orbit-core {
   position: absolute;
-  inset: 42%;
+  inset: 43%;
   border-radius: 50%;
-  /* a small cratered moon */
-  background:
-    radial-gradient(circle at 34% 38%, #3a17b0 0 11%, transparent 12%),
-    radial-gradient(circle at 62% 30%, #4a22cc 0 7%, transparent 8%),
-    radial-gradient(circle at 60% 66%, #3a17b0 0 14%, transparent 15%),
-    radial-gradient(circle at 32% 70%, #4a22cc 0 6%, transparent 7%),
-    #7d52ff;
-  box-shadow: 0 0 44px 10px rgba(125, 80, 255, 0.7);
+  background: #000;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 60px 14px rgba(255, 255, 255, 0.35);
 }
 .orbit-ring {
   position: absolute;
-  border: 1px dashed var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 50%;
-  pointer-events: none; /* only the chips are hoverable, rings must not block each other */
+  pointer-events: none;
   animation: orbit-spin var(--dur, 40s) linear infinite;
 }
 .orbit-ring-0 {
-  inset: 33%;
-  border-color: color-mix(in srgb, var(--volt) 35%, transparent);
+  inset: 31%;
 }
 .orbit-ring-1 {
-  inset: 22%;
+  inset: 19%;
 }
 .orbit-ring-2 {
-  inset: 10%;
+  inset: 6%;
 }
 @keyframes orbit-spin {
   to {
@@ -1629,220 +694,354 @@ main,
   position: absolute;
   transform: translate(-50%, -50%);
 }
-/* Each chip spins the opposite way at the same speed as its ring, so the
-   label always stays upright. */
+/* Chips turn against their ring, so the labels stay upright */
 .orbit-chip-inner {
-  pointer-events: auto;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--panel);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 99px;
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
+  font-weight: 500;
   white-space: nowrap;
-  cursor: pointer;
+  pointer-events: auto;
   animation: orbit-spin var(--dur, 40s) linear infinite reverse;
   transition:
-    border-color 0.2s,
-    color 0.2s,
-    box-shadow 0.2s;
+    background 0.2s,
+    color 0.2s;
 }
 .orbit-chip-inner:hover,
 .orbit-chip-inner.is-active {
-  border-color: var(--volt);
-  color: var(--volt);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--volt) 35%, transparent);
+  background: #d43a10;
+  color: #fff;
 }
-/* Hovering or focusing a chip freezes its whole ring (ring and chips together) */
 .orbit-ring[data-paused="true"],
 .orbit-ring[data-paused="true"] .orbit-chip-inner {
   animation-play-state: paused;
 }
 .orbit-readout {
-  width: 100%;
-  min-height: 6rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.3rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--volt);
-  background: var(--panel);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  min-height: 11rem;
 }
 .orbit-readout-name {
-  letter-spacing: 0.1em;
-  color: var(--volt);
+  display: block;
+  margin-bottom: 0.8rem;
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
 }
 .orbit-readout-note {
-  color: var(--soft);
+  display: block;
+  max-width: 36ch;
+  font-size: 1.15rem;
+  color: #d3d5da;
 }
-
-/* The plain list is only for small screens */
 .skills-fallback {
   display: none;
 }
 
-/* =====================================================================
-   RESPONSIVE (must stay after the desktop rules above)
-   ===================================================================== */
+/* ================= CONTACT ================= */
+.contact {
+  padding: 8rem 0 7rem;
+  border-radius: var(--round) var(--round) 0 0;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+.contact-intro {
+  max-width: 34ch;
+  margin: 1.75rem 0;
+  font-size: 1.25rem;
+}
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.contact form {
+  display: grid;
+  gap: 0.5rem;
+}
+.contact label {
+  font-weight: 500;
+}
+.contact input,
+.contact textarea {
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #85878f;
+  border-radius: 12px;
+  background: #fff;
+  resize: vertical;
+}
+.contact form button {
+  justify-self: start;
+  min-height: 54px;
+  padding: 0 1.9rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+.contact form button:hover {
+  background: #c22f08;
+}
+.contact form button:disabled {
+  opacity: 0.5;
+}
+.contact [role] {
+  margin-top: 0.5rem;
+}
+.footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.25rem 0 5rem; /* room for the terminal button */
+  border-top: 1px solid rgba(10, 10, 12, 0.2);
+}
+
+/* ================= THE LOOP ================= */
+#loop {
+  height: calc((var(--loop) + 1) * 100vh);
+}
+.loop-sheet {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  /* paper with a round hole in it: Cosmos.jsx grows --r until nothing is left */
+  background: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    transparent calc(var(--r, 100px) - 1px),
+    rgba(10, 10, 12, 0.5) var(--r, 100px),
+    var(--paper) calc(var(--r, 100px) + 46px)
+  );
+}
+.loop-sheet button {
+  position: absolute;
+  top: min(calc(var(--y) + var(--r) + 52px), 100vh - 4.5rem);
+  left: var(--x);
+  min-height: 48px;
+  padding: 0 1.4rem;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  white-space: nowrap;
+  opacity: var(--hint, 1);
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+/* ================= TERMINAL AND GRAVITY ================= */
+.dock {
+  position: fixed;
+  bottom: 1.25rem;
+  z-index: 30; /* under the phone menu */
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  animation: appear 0.5s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.dock-left {
+  left: var(--gutter);
+  align-items: flex-start;
+}
+.dock-right {
+  right: var(--gutter);
+  align-items: flex-end;
+}
+.dock > button {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 99px;
+  background: rgba(10, 10, 12, 0.88);
+  color: #fff;
+  font-size: 0.92rem;
+}
+.dock > button:hover {
+  border-color: var(--hot);
+}
+.panel {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: rgba(10, 10, 12, 0.96);
+  color: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+.gravity {
+  display: grid;
+  gap: 1rem;
+  width: 250px;
+  padding: 1.25rem;
+}
+.gravity label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+}
+.gravity input {
+  width: 100%;
+  accent-color: #fff;
+  cursor: pointer;
+}
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100vw - var(--gutter) * 2);
+  height: 340px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+.shell-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.1rem 1.25rem;
+  white-space: pre-wrap;
+}
+.shell-log p {
+  margin-bottom: 0.7rem;
+}
+.shell-log .output {
+  color: #c3c5cb;
+}
+.shell-log .system {
+  color: #ff8a68;
+}
+.shell form {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.shell input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 1rem;
+}
+
+/* ================= SMALLER SCREENS ================= */
 @media (max-width: 900px) {
+  .about-grid,
+  .contact-grid,
+  .orbit-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .navbar nav {
+    display: none;
+  }
+  .menu-btn {
+    display: block;
+  }
+  .navbar {
+    padding-block: 0.6rem;
+  }
+  /* One flowing headline instead of three fixed lines */
+  .hero-title h1 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.24em;
+    padding-inline: var(--gutter);
+    max-width: 9.5em;
+    font-size: clamp(2.2rem, 11.6vw, 5rem);
+  }
+  .hero-title .line {
+    display: contents;
+  }
+  .hero-title {
+    justify-content: flex-start;
+    padding-top: 19vh;
+  }
+  .hero-title p {
+    bottom: 5.6rem;
+  }
+  .about {
+    padding: 5rem 0;
+  }
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    top: calc(4rem + var(--i) * 10px);
+  }
+  .shard {
+    width: 250px;
+  }
+  .shard b {
+    font-size: 1.25rem;
+  }
+  .shard-word {
+    font-size: 1.6rem;
+  }
+  .id-main-content {
+    gap: 1rem;
+  }
+  .deep {
+    padding: 6rem 0;
+  }
+  .log {
+    margin-bottom: 5rem;
+  }
   .orbit-wrap {
     display: none;
   }
   .skills-fallback {
-    display: flex;
+    display: grid;
+    padding-top: 1.5rem;
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.03em;
   }
-}
-@media (max-width: 768px) {
-  .about-grid {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-  }
-  .about-left,
-  .about-right {
-    height: auto;
-  }
-  .telemetry {
-    padding: 1.25rem;
+  .contact {
+    padding: 5rem 0;
   }
 }
 
-/* =====================================================================
-   STORM THEME EXTRAS
-   ===================================================================== */
-/* Phones and portrait tablets: the moon above, the name stacked over its
-   lower edge. MoonStorm.jsx uses the same rule. */
-@media (max-width: 900px), (orientation: portrait) {
-  .hero-grid {
-    inset: auto 0 6rem;
-    width: calc(100% - 2.5rem);
-  }
-  .hero-name {
-    display: block;
-    font-size: clamp(4.6rem, min(23vw, 15vh), 12rem);
-  }
-  .hero-name b {
-    line-height: 1.02;
-  }
-  .hero-right {
-    display: block;
-    margin-top: -0.1em;
-  }
-  .navbar .container {
-    width: calc(100% - 2.5rem);
-  }
-  .hero-facts,
-  .hero-tools {
-    display: none;
-  }
-}
-
-/* Contact: one last moon rising out of the corner */
-.contact {
-  padding-bottom: 10rem;
-}
-.contact-moon {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.contact-moon .moon-badge {
-  position: absolute;
-  right: clamp(-16rem, -8vw, -4rem);
-  bottom: -12rem;
-  width: min(760px, 56vw);
-}
-@media (max-width: 1000px) {
-  .contact-moon {
-    display: none;
-  }
-}
-
-/* Soft corners */
-.pcard,
-.skills-panel,
-.telemetry,
-.operator-id.landscape {
-  border-radius: 20px;
-}
-.skills-panel,
-.telemetry,
-.operator-id.landscape {
-  border-top: 1px solid var(--line);
-}
-.field input,
-.field textarea,
-.orbit-readout {
-  border-radius: 12px;
-}
-.filter-btn,
-.tech,
-.skill,
-.orbit-chip-inner,
-.id-flip-btn {
-  border-radius: 999px;
-}
-.pcard.tone-mint .moon-badge .badge-halo {
-  fill: var(--indigo);
-}
-
-/* Floating terminal and storm control buttons */
-.hud {
-  position: fixed;
-  bottom: 2rem;
-  z-index: 1000;
-}
-.hud-left {
-  left: 2rem;
-}
-.hud-right {
-  right: 2rem;
-}
-.hud-btn {
-  background: var(--onyx);
-  border-color: var(--volt);
-}
-@media (max-width: 768px) {
-  .hud {
-    bottom: 1rem;
-  }
-  .hud-left {
-    left: 1rem;
-  }
-  .hud-right {
-    right: 1rem;
-  }
-  .hud-btn {
-    min-height: 44px;
-    padding: 0.6rem 0.9rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-  }
-  .footer {
-    padding-bottom: 6rem;
-  }
-}
-
-/* =====================================================================
-   REDUCED MOTION (keep this last)
-   ===================================================================== */
+/* ================= REDUCED MOTION =================
+   No fall and no loop: one still picture, then an ordinary page */
 @media (prefers-reduced-motion: reduce) {
-  .id-scan,
-  .id-glint,
-  .telemetry-caret,
-  .orbit-ring,
-  .orbit-chip-inner {
-    animation: none;
+  html {
+    scroll-behavior: auto;
   }
-  .id-scan,
-  .id-glint {
+  #home {
+    height: 100vh;
+  }
+  #loop {
+    display: none;
+  }
+  .reveal,
+  .statement span {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .id-scan {
     display: none;
   }
 }

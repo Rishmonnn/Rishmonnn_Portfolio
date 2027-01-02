@@ -16,7 +16,7 @@
     main { position: fixed; inset: auto 0 0; padding: clamp(1.25rem, 3vw, 2.75rem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
     p { font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
     a { padding: .8rem 1.5rem; border-radius: 99px; background: #fff; color: #01010d; font-weight: 500; text-decoration: none; }
-    a:focus-visible { outline: 2px solid #ad94ff; outline-offset: 4px; }
+    a:focus-visible { outline: 2px solid #6fbcff; outline-offset: 4px; }
   </style>
 </head>
 <body>
@@ -47,7 +47,7 @@
         const r = size * (0.045 + Math.pow(1 - life, 2.2));
         const from = angle + time * 0.05 - Math.log(r / size) * 2.2;
         g.globalAlpha = Math.min(life * 6, 1, (1 - life) * 14) * (0.15 + 0.85 * light * light * light);
-        g.strokeStyle = r < size * 0.16 ? "#fff" : r < size * 0.34 ? "#d9ccff" : "#6331fb";
+        g.strokeStyle = r < size * 0.16 ? "#fff" : r < size * 0.34 ? "#b4dcff" : "#1f3dff";
         g.lineWidth = (0.7 + light) * d;
         g.beginPath();
         g.arc(0, 0, r, from, from + 0.12 + light * 0.4);

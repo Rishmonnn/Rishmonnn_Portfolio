@@ -280,9 +280,11 @@ export default function Cosmos() {
       // The light clears, and there you are
       profile.style.visibility = arrived ? "inherit" : "hidden"; // hidden with the stage
       const clearing = clamp((p - ENTER) / 0.13);
+      // However fast you scroll, your bio waits for the light to clear
+      if (inJourney) about.style.opacity = arrived ? ramp(0.3, 0.9, clearing) : 0;
       veil.style.opacity = arrived ? (1 - clearing) ** 1.4 : 0;
       if (arrived) {
-        // White over black would be grey, so the light turns lilac as it thins
+        // White over black would be grey, so the light turns pale blue as it thins
         const [r, g] = [lerp(255, 126, ramp(0, 0.5, clearing)), lerp(255, 82, ramp(0, 0.5, clearing))];
         veil.style.background = `rgb(${r}, ${g}, 255)`;
         profile.style.setProperty("--in", ramp(ENTER, 0.86, p));

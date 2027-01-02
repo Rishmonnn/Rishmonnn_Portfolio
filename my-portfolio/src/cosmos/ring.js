@@ -4,7 +4,7 @@
  */
 const TILT = 0.2; // how far you look down on it
 const ROLL = -0.14;
-const TINTS = ["255, 255, 255", "217, 204, 255", "188, 166, 255"];
+const TINTS = ["255, 255, 255", "180, 220, 255", "111, 188, 255"];
 
 // A soft round dot in each tint, drawn once and stamped everywhere
 function dot(tint) {

@@ -48,33 +48,16 @@ export default function Projects({ filter: active, onFilter }) {
                   <Artwork kind={project.art} />
                 </div>
                 <div className="card-body">
-                  <p className="card-meta">
-                    <span>{project.category}</span>
-                    <span>{project.year}</span>
-                  </p>
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
-                  <ul>
-                    {project.tech.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  <p className="card-links">
-                    {/* Reaches over the whole card, see .card-open in the CSS */}
-                    <a
-                      className="card-open"
-                      href={`#work/${project.slug}`}
-                      aria-label={`Open project: ${project.title}`}
-                    >
-                      Open project
-                    </a>
-                    <a href={project.live} target="_blank" rel="noreferrer">
-                      See it live
-                    </a>
-                    <a href={project.code} target="_blank" rel="noreferrer">
-                      Read the code
-                    </a>
-                  </p>
+                  {/* Reaches over the whole card, see .card-open in the CSS */}
+                  <a
+                    className="card-open"
+                    href={`#work/${project.slug}`}
+                    aria-label={`Open project: ${project.title}`}
+                  >
+                    Open project
+                  </a>
                 </div>
               </div>
             </article>

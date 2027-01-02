@@ -6,19 +6,20 @@
 const rgb = (hex) =>
   `vec3(${[1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(4))})`;
 
-// Same three colours as the top of index.css, plus a pale indigo for the
-// brightest trails
+// Same colours as the top of index.css, plus a pale blue for the brightest
+// trails
 const PALETTE = {
   onyx: rgb("#01010d"),
   indigo: rgb("#6331fb"),
   white: rgb("#ffffff"),
-  pale: rgb("#d9ccff"),
+  pale: rgb("#b4dcff"),
 };
 
-// White-hot next to the hole, cooling through pale and indigo to a deep violet
+// White-hot next to the hole, cooling through pale blue and indigo to a dark
+// electric blue
 const HEAT = `
   vec3 heat(float t) {
-    vec3 c = mix(vec3(0.17, 0.07, 0.56), ${PALETTE.indigo} * 1.3, smoothstep(0.0, 0.34, t));
+    vec3 c = mix(vec3(0.02, 0.10, 0.78), ${PALETTE.indigo} * 1.3, smoothstep(0.06, 0.4, t));
     c = mix(c, ${PALETTE.pale}, smoothstep(0.34, 0.72, t));
     return mix(c, ${PALETTE.white}, smoothstep(0.72, 1.0, t));
   }
@@ -254,7 +255,7 @@ const CLOUD_FS = `#version 300 es
           + density(p + down * 0.38, h + down.y * 0.38 / DEEP, blur + 0.5);
         float lit = exp(-behind * 1.25) * (1.0 - 0.6 * h);
         float near = 1.0 / (1.0 + dot(p.xz, p.xz) * 0.12);
-        vec3 col = mix(vec3(0.035, 0.014, 0.13), ${PALETTE.indigo} * 0.62, lit * (0.3 + 0.7 * near));
+        vec3 col = mix(vec3(0.008, 0.03, 0.17), ${PALETTE.indigo} * 0.62, lit * (0.3 + 0.7 * near));
         col += ${PALETTE.pale} * lit * lit * lit * (0.06 + 0.8 * near * near);
         float a = 1.0 - exp(-d * stride * 9.0);
         sum += col * a * clear;
@@ -281,7 +282,7 @@ const SKY_FS = `#version 300 es
   precision highp float;
   in vec2 v; out vec4 o; uniform vec2 uRes; uniform float uDpr, uCloud, uStars, uNight; uniform sampler2D uClouds;
   ${HASH}  void main() {
-    vec3 c = mix(vec3(0.07, 0.035, 0.2), ${PALETTE.onyx}, smoothstep(-1.0, 0.3, v.y));
+    vec3 c = mix(vec3(0.015, 0.05, 0.24), ${PALETTE.onyx}, smoothstep(-1.0, 0.3, v.y));
     vec2 spot = gl_FragCoord.xy / (3.0 * uDpr), cell = floor(spot);
     float round = 1.0 - smoothstep(0.15, 0.5, length(spot - cell - 0.5));
     c += step(mix(0.9988, 0.9966, uNight), hash(cell)) * (0.2 + 0.8 * hash(cell + 7.0)) * round * uStars;
@@ -305,7 +306,7 @@ const GLOW_FS = `#version 300 es
     float open = uFlash > 0.0 ? 1.0 - smoothstep(reach - edge, reach, r) : 0.0;
     open = pow(open, 1.9);
     float a = 1.0 - (1.0 - open) * exp(-g * 1.4);
-    // White thins out through lilac to indigo, or it would turn grey over onyx
+    // White thins out through pale blue to indigo, or it would turn grey over onyx
     vec3 c = mix(${PALETTE.indigo}, ${PALETTE.pale}, smoothstep(0.15, 0.8, a));
     o = vec4(mix(c, ${PALETTE.white}, smoothstep(0.78, 1.0, a)), a);
   }`;
@@ -496,7 +497,7 @@ export function createEngine(canvas, count, grains) {
       gl.uniform2f(sky.at.uRes, w, h);
       gl.uniform1f(sky.at.uDpr, dpr);
       // Clouds by day, more stars by night
-      gl.uniform1f(sky.at.uCloud, s.cloud * (1.1 - 0.45 * s.night));
+      gl.uniform1f(sky.at.uCloud, s.cloud * (0.78 - 0.33 * s.night));
       gl.uniform1f(sky.at.uNight, s.night);
       // Looking down the funnel there is no sky to have stars in
       gl.uniform1f(sky.at.uStars, Math.min(Math.max(1.5 - Math.abs(s.pitch + s.lift) * 1.2, 0), 1));

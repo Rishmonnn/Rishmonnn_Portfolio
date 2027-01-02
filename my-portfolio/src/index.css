@@ -4,9 +4,12 @@
   --onyx: #01010d;
   --indigo: #6331fb;
   --white: #ffffff;
-  --lilac: #ad94ff; /* a lighter indigo, for small details on onyx */
+  --electric: #1f3dff; /* dark electric blue: where indigo cools down */
+  --cyborg: #6fbcff; /* cyborg blue: small details on onyx */
   --sans: "Geist", "Inter", system-ui, sans-serif;
   --gutter: clamp(1.25rem, 3vw, 2.75rem);
+  --top: 6.4rem; /* where every section starts, clear of the menu */
+  --bottom: 7rem;
   --round: clamp(20px, 2.6vw, 40px);
   --display: "Anton", "Geist", sans-serif; /* giant titles and your name */
   --giant: min(14.6vw, 224px, 36vh);
@@ -30,9 +33,9 @@
 .panel {
   --bg: var(--onyx);
   --fg: #fff;
-  --soft: #c9c2ec;
-  --accent: var(--lilac);
-  --line: rgba(160, 135, 255, 0.34);
+  --soft: #bccbee;
+  --accent: var(--cyborg);
+  --line: rgba(111, 160, 255, 0.34);
 }
 .sheet {
   --bg: var(--white);
@@ -47,7 +50,7 @@
 .project .bright {
   --bg: var(--indigo);
   --fg: #fff;
-  --soft: #ece6ff;
+  --soft: #e3ecff;
   --accent: var(--white);
   --line: rgba(255, 255, 255, 0.36);
 }
@@ -116,7 +119,7 @@ dd {
    content slides over them */
 .giant {
   --from: #fff;
-  --to: #8f6bff;
+  --to: #2f8dff;
   width: fit-content;
   background: linear-gradient(90deg, var(--from) 22%, var(--to));
   background-clip: text;
@@ -126,17 +129,12 @@ dd {
 }
 .sheet .giant {
   --from: var(--onyx);
-  --to: var(--indigo);
+  --to: var(--electric);
 }
 .sheet.contact .giant,
 .project .bright .giant {
   --from: #fff;
-  --to: #cbb9ff; /* black on indigo is too dark to read as it fades */
-}
-.work .giant,
-.log-wrap .giant {
-  position: sticky;
-  top: 4.6rem;
+  --to: #a9d8ff; /* black on indigo is too dark to read as it fades */
 }
 .unseen {
   position: absolute;
@@ -242,7 +240,7 @@ main {
   inset: 0;
   overflow: hidden;
   visibility: hidden;
-  background: radial-gradient(110% 130% at 18% 12%, #7a4dff, var(--indigo) 42%, #2f11b4 100%);
+  background: radial-gradient(110% 130% at 18% 12%, #7a4dff, var(--indigo) 42%, #0b22b0 100%);
   line-height: 1.35;
 }
 .profile-name {
@@ -280,7 +278,7 @@ main {
 .profile-rim {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle 62vh at var(--lx, 0) var(--ly, 0), #f3eeff, #a486ff 42%, transparent);
+  background: radial-gradient(circle 62vh at var(--lx, 0) var(--ly, 0), #ecf6ff, #58aaff 42%, transparent);
   mask: url("./assets/portrait-rim.webp") 0 0 / 100% 100%;
   opacity: var(--in);
 }
@@ -303,17 +301,15 @@ main {
 }
 .profile-facts,
 .profile-focus,
-.profile-about,
 .profile-cta {
   position: absolute;
   opacity: var(--late);
 }
-.profile-facts,
-.profile-about {
+.profile-facts {
   transform: translateY(var(--up));
 }
 /* Scrolled off the top: out of the keyboard's way too */
-.profile[data-past] :is(.profile-name, .profile-facts, .profile-about) {
+.profile[data-past] :is(.profile-name, .profile-facts) {
   visibility: hidden;
 }
 .profile-facts {
@@ -326,7 +322,7 @@ main {
 }
 .profile-facts dt {
   font-size: 0.85rem;
-  color: #e4dcff;
+  color: #dcebff;
 }
 .profile-facts dd {
   font-weight: 500;
@@ -341,23 +337,6 @@ main {
   font: 400 1.25rem/1.2 var(--display);
   letter-spacing: 0.01em;
   text-transform: uppercase;
-}
-.profile-about {
-  bottom: 2.1rem;
-  left: var(--gutter);
-  max-width: 25rem;
-}
-.profile-about p {
-  margin-bottom: 0.9rem;
-  text-indent: 2.5rem;
-  text-wrap: pretty;
-}
-.profile-about a {
-  display: inline-block;
-  margin-right: 1.25rem;
-  padding-block: 0.35rem;
-  font-weight: 500;
-  text-underline-offset: 0.25em;
 }
 .profile-cta {
   right: var(--gutter);
@@ -397,7 +376,7 @@ main {
 .menu-btn {
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 99px;
-  background: #08061f;
+  background: #030a24;
   color: #fff;
   pointer-events: auto;
 }
@@ -405,6 +384,7 @@ main {
   padding: 0.6rem 1.2rem;
 }
 .navbar nav {
+  position: relative;
   display: flex;
   padding: 0.25rem;
 }
@@ -415,7 +395,21 @@ main {
   transition: color 0.25s;
 }
 .navbar nav a:hover {
-  color: var(--lilac);
+  color: var(--cyborg);
+}
+/* How far round the loop you are. It empties when the page starts again */
+.navbar nav::after,
+.menu-btn::after {
+  content: "";
+  position: absolute;
+  right: 1.4rem;
+  bottom: 0;
+  left: 1.4rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cyborg);
+  transform: scaleX(var(--far, 0));
+  transform-origin: 0 0;
 }
 /* The white pill slides to the section you are in */
 .navbar nav .here {
@@ -435,6 +429,7 @@ main {
   text-decoration: none;
 }
 .menu-btn {
+  position: relative;
   display: none;
   min-height: 44px;
   padding: 0 1.2rem;
@@ -474,7 +469,7 @@ main {
    No sheet: it scrolls over the portrait, which stays put (see .profile) */
 .about {
   --line: rgba(255, 255, 255, 0.4);
-  padding: 6.6rem var(--gutter) 7rem;
+  padding: var(--top) var(--gutter) var(--bottom);
   color: #fff;
 }
 .about-words {
@@ -513,7 +508,17 @@ main {
 .now b {
   margin-right: 0.5rem;
   font-weight: 500;
-  color: #d9ccff;
+  color: #b4dcff;
+}
+
+.bio-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  font-weight: 500;
+}
+.bio-links a {
+  padding-block: 0.6rem;
 }
 
 /* ================= WORK =================
@@ -562,7 +567,7 @@ main {
   position: relative; /* in front of the title */
   flex: 1;
   display: flex;
-  gap: clamp(1rem, 2.5vw, 2.5rem);
+  gap: var(--gutter);
   min-height: 0;
   max-height: 42rem;
   padding-inline: max(var(--gutter), (100vw - 1480px) / 2);
@@ -587,7 +592,7 @@ main {
   border-radius: 24px;
   background: var(--bg);
   color: var(--fg);
-  box-shadow: 0 14px 50px rgba(45, 20, 130, 0.2);
+  box-shadow: 0 14px 50px rgba(11, 34, 120, 0.2);
   transform-origin: 0 100%;
 }
 .card-art {
@@ -598,7 +603,7 @@ main {
 .slot:nth-child(even) .card {
   --bg: var(--indigo);
   --fg: #fff;
-  --soft: #ece6ff;
+  --soft: #e3ecff;
   --accent: var(--white);
   --line: rgba(255, 255, 255, 0.36);
 }
@@ -614,55 +619,30 @@ main {
 .card-body {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 1rem;
-  padding: clamp(1.5rem, 3vw, 2.75rem);
-}
-.card-meta {
-  display: flex;
-  justify-content: space-between;
-  color: var(--soft);
+  padding: var(--gutter);
 }
 .card h3 {
-  margin-top: auto;
   font-size: clamp(2.2rem, 4.6vw, 4.2rem);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
-.card-body > p:not([class]) {
-  max-width: 44ch;
+.card-body p {
+  max-width: 34ch;
+  font-size: 1.15rem;
 }
-.card ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  color: var(--soft);
-}
-.card-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
+.card-open {
+  align-self: flex-start;
+  padding-block: 0.6rem;
   font-weight: 500;
-}
-.card-links a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.card-links .card-open {
-  position: static;
-  flex: 1 0 auto;
 }
 .card-open::after {
   content: "";
   position: absolute;
   inset: 0; /* the whole card opens it */
-}
-.card-links a:not(.card-open) {
-  z-index: 1;
 }
 a {
   text-underline-offset: 0.22em;
@@ -674,22 +654,31 @@ a:hover {
 
 /* ================= EXPERIENCE (the cosmos shows through) ================= */
 .deep {
-  padding: 6.4rem 0 4rem;
+  padding: var(--top) 0 4rem;
 }
 .log-wrap {
   display: flex;
   flex-direction: column;
 }
-/* The slab covers the end of the title, like the portrait covers your name.
-   The hole turns on the left of it */
+.log-wrap .giant {
+  position: relative;
+  z-index: 1; /* in front of the fade behind the jobs */
+}
+/* Straight on the dark, the hole turns on the left of it */
 .log {
+  isolation: isolate;
   position: relative;
   align-self: flex-end;
   width: min(62%, 900px);
-  margin-top: 1rem; /* clear of the title until you scroll */
-  padding: 0 clamp(1.25rem, 2.6vw, 2.5rem);
-  border-radius: 24px;
-  background: #0d0934;
+}
+/* The streams fade out behind the words, without an edge */
+.log::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5rem -50vw -5rem -9rem;
+  background: linear-gradient(90deg, transparent, rgba(1, 1, 13, 0.86) 9rem);
+  mask-image: linear-gradient(transparent, #000 6rem calc(100% - 6rem), transparent);
 }
 .log li {
   display: grid;
@@ -759,11 +748,16 @@ a:hover {
     0 0 30px var(--onyx);
   text-transform: uppercase;
   white-space: nowrap;
-  transition: color 0.2s;
+  transition:
+    color 0.2s,
+    opacity 0.3s;
+}
+.orbit[data-held] button:not(.on) {
+  opacity: 0.35;
 }
 .orbit button:hover,
 .orbit button.on {
-  color: var(--lilac);
+  color: var(--cyborg);
 }
 /* In the cosmos, not the page: the streams shine through it and the hole eats
    the middle of it */
@@ -818,7 +812,7 @@ a:hover {
 .contact {
   position: relative;
   z-index: 1; /* over the skills as it slides up */
-  padding: 8rem 0 7rem;
+  padding: var(--top) 0 var(--bottom);
   border-radius: var(--round) var(--round) 0 0;
 }
 .contact-grid {
@@ -843,11 +837,8 @@ a:hover {
 }
 .contact form {
   display: grid;
-  gap: 0.5rem;
-  padding: clamp(1.25rem, 2.6vw, 2.5rem);
-  border-radius: 24px;
-  background: var(--white);
-  color: var(--onyx);
+  align-content: start;
+  padding-top: 1rem;
 }
 .contact label {
   font-weight: 500;
@@ -855,28 +846,43 @@ a:hover {
 .contact input,
 .contact textarea {
   width: 100%;
-  margin-bottom: 1rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid #7c6bbd;
-  border-radius: 12px;
-  background: #f5f2ff;
-  color: var(--onyx);
+  margin-bottom: 2rem;
+  padding: 0.6rem 0 0.8rem;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-size: 1.25rem;
+  caret-color: var(--white);
   resize: vertical;
+}
+/* The line gets heavier instead of a ring around nothing */
+.contact :is(input, textarea):focus {
+  outline: none;
+  border-color: var(--white);
+  box-shadow: 0 2px 0 var(--white);
+}
+/* No pale box when the browser fills it in for you */
+.contact input:autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 99999s;
 }
 .contact form button {
   justify-self: start;
   min-height: 54px;
   padding: 0 1.9rem;
   border-radius: 99px;
-  background: var(--onyx);
-  color: #fff;
+  background: var(--white);
+  color: var(--onyx);
   font-weight: 500;
   transition:
     background 0.2s,
     color 0.2s;
 }
 .contact form button:hover {
-  background: var(--indigo);
+  background: var(--onyx);
+  color: #fff;
 }
 .contact form button:disabled {
   opacity: 0.5;
@@ -1101,14 +1107,14 @@ a:hover {
   padding: 0 1.4rem;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 99px;
-  background: #08061f;
+  background: #030a24;
   color: #fff;
   font-size: 0.95rem;
   font-weight: 500;
   transition: background 0.2s;
 }
 .project-close:hover {
-  background: #2b1684;
+  background: #0b22b0;
 }
 
 .navbar {
@@ -1158,13 +1164,6 @@ a:hover {
   .profile-shade {
     background: linear-gradient(0deg, rgba(1, 1, 13, 0.94) 8%, rgba(1, 1, 13, 0.7) 26%, rgba(1, 1, 13, 0) 52%);
   }
-  .profile-about {
-    right: var(--gutter);
-    bottom: 1.6rem;
-  }
-  .profile-about p {
-    text-indent: 0;
-  }
   .profile-cta {
     bottom: 1.5rem;
     transform: translateY(var(--up));
@@ -1205,9 +1204,6 @@ a:hover {
     gap: 0.7rem;
     padding: 1.3rem;
   }
-  .card h3 {
-    margin-top: 0;
-  }
   .log {
     width: 100%;
   }
@@ -1215,6 +1211,8 @@ a:hover {
 @media (max-width: 768px) {
   :root {
     --giant: 19.5vw;
+    --top: 5.5rem;
+    --bottom: 4.5rem;
   }
   .log li,
   .project-grid {
@@ -1263,14 +1261,8 @@ a:hover {
     justify-content: flex-start;
     padding-top: 19vh;
   }
-  .about {
-    padding-block: 5.5rem 4rem;
-  }
   .deep {
     padding-bottom: 2rem;
-  }
-  .contact {
-    padding: 5rem 0;
   }
 }
 

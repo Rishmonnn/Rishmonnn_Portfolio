@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import site, { channels } from "../data/site";
+import site from "../data/site";
 // To change the picture, replace this file with a cut-out of the same name:
 // transparent background, facing left, at least 1400px tall
 import portrait from "../assets/portrait.webp";
@@ -62,14 +62,6 @@ export default function Profile({ ref }) {
         </ul>
       </div>
 
-      <div className="profile-about">
-        <p>{site.line}</p>
-        {channels.map(({ label, href }) => (
-          <a key={label} href={href} target="_blank" rel="noreferrer">
-            {label}
-          </a>
-        ))}
-      </div>
       <a className="profile-cta" href="#contact">
         Get in touch <span aria-hidden="true">&#8599;</span>
       </a>

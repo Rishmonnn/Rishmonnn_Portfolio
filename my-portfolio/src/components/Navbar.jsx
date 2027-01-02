@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import site from "../data/site";
 
@@ -10,12 +10,14 @@ const links = [
 ];
 
 // The section in the middle of the screen, or null during the fall and the loop
-function useCurrent() {
+function useCurrent(bar) {
   const [current, setCurrent] = useState(null);
   useEffect(() => {
     let raf = 0;
     const look = () => {
       raf = 0;
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      bar.current.style.setProperty("--far", Math.min(1, Math.max(0, window.scrollY / end)));
       const middle = window.innerHeight * 0.5;
       const found = links.find(({ id }) => {
         const b = document.getElementById(id).getBoundingClientRect();
@@ -45,13 +47,14 @@ function useCurrent() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [bar]);
   return current;
 }
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const current = useCurrent();
+  const bar = useRef(null);
+  const current = useCurrent(bar);
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -75,7 +78,7 @@ export default function Navbar() {
           </a>
         ))}
       </div>
-      <header className="navbar">
+      <header className="navbar" ref={bar}>
         <a href="#home" className="logo">
           {site.name}
         </a>

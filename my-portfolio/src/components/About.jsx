@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef } from "react";
-import site from "../data/site";
+import site, { channels } from "../data/site";
 
 const STATEMENT =
   "I specialize in the intersection where high-level software architecture meets low-level hardware control.";
@@ -46,6 +46,13 @@ export default function About() {
           ))}
           <p className="now">
             <b>Currently</b> {site.currently}
+          </p>
+          <p className="bio-links">
+            {channels.map(({ label, href }) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer">
+                {label}
+              </a>
+            ))}
           </p>
         </div>
       </div>

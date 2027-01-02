@@ -10,7 +10,7 @@
  */
 const TAU = Math.PI * 2;
 const WHITE = "#ffffff";
-const LILAC = "#ad94ff";
+const CYBORG = "#6fbcff";
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const fract = (v) => v - Math.floor(v);
@@ -65,14 +65,14 @@ function water() {
     a: rnd() * TAU,
     offset: rnd(),
     light: 0.2 + rnd() ** 2 * 0.8,
-    lilac: rnd() < 0.3,
+    blue: rnd() < 0.3,
   }));
   const tank = Array.from({ length: 46 }, () => ({
     y: rnd(),
     a: rnd() * TAU,
     speed: 0.5 + rnd() * 0.6,
     light: 0.25 + rnd() * 0.6,
-    lilac: rnd() < 0.4,
+    blue: rnd() < 0.4,
   }));
 
   return (g, time, X, Y) => {
@@ -89,7 +89,7 @@ function water() {
         const sink = 0.085 / (r + 0.16) - 0.07;
         return [Math.cos(a) * r * wide, Math.sin(a) * r * wide * SQUASH + sink * 0.32];
       };
-      trail(g, spin, fract(w.offset + time * 0.055) * 1.1, 0.13, 0.011, w.light, w.lilac ? LILAC : WHITE);
+      trail(g, spin, fract(w.offset + time * 0.055) * 1.1, 0.13, 0.011, w.light, w.blue ? CYBORG : WHITE);
     }
 
     // The stream, then the tank with its water turning
@@ -104,7 +104,7 @@ function water() {
         const a = t.a + time * t.speed + s * 2.4;
         return [Math.cos(a) * rx * 0.97, y + Math.sin(a) * ry];
       };
-      trail(g, ring, 1, 0.9, 0.011, t.light * (1 - t.y * 0.45), t.lilac ? LILAC : WHITE);
+      trail(g, ring, 1, 0.9, 0.011, t.light * (1 - t.y * 0.45), t.blue ? CYBORG : WHITE);
     }
     g.strokeStyle = WHITE;
     g.lineWidth = 0.013;
@@ -144,7 +144,7 @@ function records() {
         const a = d.a + time * (0.12 / d.r) + s * d.len;
         return [Math.cos(a) * d.r * stretch, Math.sin(a) * d.r];
       };
-      trail(g, arc, 1, 1, 0.008, d.light, LILAC);
+      trail(g, arc, 1, 1, 0.008, d.light, CYBORG);
     }
     const placed = cards.map((c) => {
       const a = c.a + time * 0.06;
@@ -164,7 +164,7 @@ function records() {
           const [x, y] = link(s);
           return [x + k * 0.022 * (1 - s), y + k * 0.022 * (1 - s)];
         };
-        trail(g, lane, 1, 1, 0.006, 0.4, LILAC);
+        trail(g, lane, 1, 1, 0.006, 0.4, CYBORG);
         trail(g, lane, fract(c.pulse + k * 0.21 + time * 0.28) * 1.3, 0.28, 0.014, 1);
       }
     }
@@ -174,7 +174,7 @@ function records() {
       g.translate(c.x, c.y);
       g.rotate(Math.sin(c.a * 2) * 0.13);
       g.globalAlpha = 1;
-      g.fillStyle = "#0b0726";
+      g.fillStyle = "#050d2a";
       g.strokeStyle = WHITE;
       g.lineWidth = 0.011;
       g.beginPath();
@@ -183,7 +183,7 @@ function records() {
       g.stroke();
       // Portrait, then name and details
       const px = -w / 2 + h * 0.36;
-      g.fillStyle = LILAC;
+      g.fillStyle = CYBORG;
       g.beginPath();
       g.arc(px, -h * 0.1, h * 0.12, 0, TAU);
       g.fill();
@@ -227,7 +227,7 @@ function circuit() {
         ],
         offset: rnd(),
         speed: 0.2 + rnd() * 0.16,
-        lilac: rnd() < 0.35,
+        blue: rnd() < 0.35,
       });
     }
   }
@@ -255,7 +255,7 @@ function circuit() {
   return (g, time) => {
     for (const t of traces) {
       g.globalAlpha = 0.42;
-      g.strokeStyle = t.lilac ? LILAC : WHITE;
+      g.strokeStyle = t.blue ? CYBORG : WHITE;
       g.lineWidth = 0.009;
       g.beginPath();
       t.path.forEach(([x, y], i) => {
@@ -275,7 +275,7 @@ function circuit() {
       ellipse(g, ex, ey, 0.03 + head * 0.14, 0.03 + head * 0.14);
     }
     g.globalAlpha = 1;
-    g.fillStyle = "#0b0726";
+    g.fillStyle = "#050d2a";
     g.strokeStyle = WHITE;
     g.lineWidth = 0.014;
     g.beginPath();
@@ -290,7 +290,7 @@ function circuit() {
         const k = r * (1 - s * 0.14);
         return [Math.cos(a) * k, Math.sin(a) * k];
       };
-      trail(g, arc, 1, 1, 0.008, 0.35 + (i % 5) * 0.14, i % 3 ? WHITE : LILAC);
+      trail(g, arc, 1, 1, 0.008, 0.35 + (i % 5) * 0.14, i % 3 ? WHITE : CYBORG);
     }
   };
 }
@@ -311,7 +311,7 @@ function windows() {
       const id = i - lap; // stays with the window as it falls
       g.save();
       g.rotate(depth * 0.2 - 0.5 + time * 0.022);
-      g.strokeStyle = fract(id / 3) > 0.5 ? LILAC : WHITE;
+      g.strokeStyle = fract(id / 3) > 0.5 ? CYBORG : WHITE;
       g.lineWidth = Math.max(0.005, 0.012 * size ** 0.5);
       g.globalAlpha = shade * 0.8;
       g.beginPath();

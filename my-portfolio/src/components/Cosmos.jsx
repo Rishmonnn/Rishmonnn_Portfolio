@@ -15,6 +15,7 @@ import {
 } from "../cosmos/director";
 import projects from "../data/projects";
 import skills from "../data/skills";
+import { JOURNEY_VH, SPIN } from "../config";
 import Artwork from "./Artwork";
 
 const HEADLINE = [
@@ -38,15 +39,10 @@ const reducedMotion = () =>
  * The fixed layer behind the page. Sections slide over it like sheets of
  * paper; wherever there is no sheet, you see this.
  */
-export default function Cosmos({ settings }) {
+export default function Cosmos() {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const irisRef = useRef(null);
-
-  const settingsRef = useRef(settings);
-  useEffect(() => {
-    settingsRef.current = settings;
-  }, [settings]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -55,6 +51,8 @@ export default function Cosmos({ settings }) {
     const words = [...stage.querySelectorAll("[data-word]")];
     const debris = [...stage.querySelectorAll("[data-debris]")];
     const title = stage.querySelector(".hero-title");
+    const headline = title.querySelector("h1");
+    const hint = title.querySelector("p");
     const journey = document.getElementById("home");
     const deep = document.getElementById("experience");
     const loop = document.getElementById("loop");
@@ -97,11 +95,13 @@ export default function Cosmos({ settings }) {
         loopTop: loop?.offsetHeight ? top(loop) : Infinity,
         loopEnd: max,
       };
-      for (const el of words) el.style.transform = "";
+      for (const el of [title, ...words]) el.style.transform = "";
       rest = words.map((el) => {
         const b = el.getBoundingClientRect();
         return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
       });
+      const b = headline.getBoundingClientRect();
+      title.style.transformOrigin = `50% ${b.top + b.height / 2}px`;
     }
 
     const inLoopRange = () => marks.loopTop < Infinity;
@@ -121,12 +121,10 @@ export default function Cosmos({ settings }) {
       const p = shown;
       if (!visible) return; // covered by paper, nothing to draw
 
-      const { speed, pull, trail } = settingsRef.current;
-      let rush = inJourney ? 1 + 5 * ramp(0.03, 0.45, p) : 1;
       const entering = intro < INTRO.end;
-      if (entering) rush += 9 * (1 - ramp(0.3, 2.4, intro));
-      flow = (flow + dt * 0.011 * speed * rush) % 1;
-      rot += dt * 0.05 * speed * rush;
+      // One steady turn, whatever the page is doing
+      flow = (flow + dt * 0.0045 * SPIN) % 1;
+      rot += dt * 0.03 * SPIN;
 
       // journeyShot(0) is both the top of the page and the end of the loop
       let shot = inDeep
@@ -135,9 +133,6 @@ export default function Cosmos({ settings }) {
       if (entering) shot = introShot(shot, intro);
       shot.x += mouse.x * 0.02;
       shot.y -= mouse.y * 0.02;
-      shot.pull *= pull;
-      shot.lift *= pull; // a deeper funnel is a longer way down
-      shot.trail *= trail;
       const core = corePoint(shot, ZOOM, w / h);
       engine?.draw({ ...shot, ...core, flow, rot, zoom: ZOOM });
 
@@ -146,10 +141,15 @@ export default function Cosmos({ settings }) {
       hole.x = cx;
       hole.y = cy;
 
-      // The headline goes in at the start and comes back out at the end
-      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : clamp(p / 0.24);
-      title.style.visibility = eaten < 1 ? "visible" : "hidden";
-      if (eaten < 1) {
+      // You fly through the headline on the way in: it doubles in size every
+      // quarter of a screen. At the end of the page the hole throws it back out
+      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : 0;
+      const passed = inLoop ? 0 : p * JOURNEY_VH;
+      const readable = eaten < 1 && passed < 1.05;
+      title.style.visibility = readable ? "visible" : "hidden";
+      if (readable) {
+        title.style.transform = passed > 0 ? `scale(${Math.exp(passed * 2.5)})` : "";
+        title.style.opacity = 1 - ramp(0.3, 1.05, passed);
         const reach = Math.hypot(w, h) * 0.6;
         words.forEach((el, i) => {
           const dx = rest[i].x - cx;
@@ -159,13 +159,14 @@ export default function Cosmos({ settings }) {
           const scrolled = t * t * (3 - 2 * t);
           swallow(el, dx, dy, entering ? Math.max(scrolled, introWord(i, intro)) : scrolled, 2.6);
         });
+        if (passed > 0) hint.style.opacity = 1 - ramp(0, 0.2, passed);
       }
 
-      const falling = !inDeep && !inLoop && p > 0.56 && p < 0.96;
+      const falling = !inDeep && !inLoop && p > 0.6 && p < 0.99;
       const size = Math.hypot(w, h) * 0.62;
       debris.forEach((el, i) => {
-        const start = 0.61 + (i / debris.length) * 0.16;
-        const t = clamp((p - start) / 0.19);
+        const start = 0.66 + (i / debris.length) * 0.13;
+        const t = clamp((p - start) / 0.21);
         const on = falling && t > 0 && t < 1;
         el.style.visibility = on ? "visible" : "hidden";
         if (!on) return;
@@ -184,7 +185,7 @@ export default function Cosmos({ settings }) {
       });
 
       // Light opening from the centre until it is the page
-      const open = inLoop || inDeep ? 0 : ramp(0.93, 1, p);
+      const open = inLoop || inDeep ? 0 : ramp(0.92, 1, p);
       iris.style.opacity = open > 0 ? 1 : 0;
       if (open > 0) {
         const r = open * open * Math.hypot(w, h) * 0.62;

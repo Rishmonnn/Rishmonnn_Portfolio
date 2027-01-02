@@ -1,12 +1,12 @@
 /*
  * Turns scroll position into a picture.
  *
- *   journey 0.00 - 0.24  the headline is swallowed, word by word
- *   journey 0.03 - 0.20  down to the disc, skimming through its dust
- *   journey 0.20 - 0.56  over the rim and into the funnel, until the light
- *                        at the bottom fills the view
- *   journey 0.56 - 0.93  inside: projects spiral into the centre
- *   journey 0.93 - 1.00  light opens from the centre and becomes the page
+ *   journey 0.00 - 0.33  you fly through the headline
+ *   journey 0.00 - 0.48  closer to the disc, until the neck under the hole
+ *                        shows, with the light at its tip
+ *   journey 0.48 - 0.62  into that light, until it fills the view
+ *   journey 0.62 - 0.92  inside: projects spiral into the centre
+ *   journey 0.92 - 1.00  light opens from the centre and becomes the page
  *   loop    0.00 - 1.00  the hole opens in the page, back to journey 0
  */
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -21,14 +21,17 @@ export const ramp = (a, b, v) => {
 // sink is how far down the funnel the light sits: 1 the mouth, 2 the bottom
 // dust and cloud are how much there is of each, twist winds the clouds up
 const REST = { x: 0.34, y: -0.3, pitch: 0.27, roll: 0, dist: 2.5, lift: 0, pull: 0.1, sink: 1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85, dust: 0.3, cloud: 1, twist: 0.5 };
-const SKIM = { x: 0.16, y: -0.12, pitch: 0.12, roll: -0.2, dist: 1.25, lift: 0, pull: 0.3, sink: 1, trail: 0.6, arms: 0, glow: 0.05, flash: 0, dim: 0.9, dust: 1, cloud: 0.8, twist: 0.9 };
-const RIM = { x: 0.04, y: 0.05, pitch: 0.42, roll: -0.32, dist: 1.25, lift: -0.1, pull: 0.85, sink: 1.2, trail: 0.7, arms: 0, glow: 0.3, flash: 0, dim: 0.9, dust: 1, cloud: 0.15, twist: 1.6 };
-const LIGHT = { x: 0, y: 0, pitch: 0.78, roll: -0.5, dist: 0.5, lift: -1, pull: 1.15, sink: 1.1, trail: 0.75, arms: 0, glow: 1.4, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
-const INSIDE = { x: 0, y: -0.08, pitch: 0.66, roll: 0.24, dist: 2.7, lift: 0, pull: 0.55, sink: 1, trail: 0.4, arms: 0.6, glow: 0.05, flash: 0, dim: 1.1, dust: 0.6, cloud: 0, twist: 2 };
+const LEAN = { x: 0.18, y: -0.1, pitch: 0.31, roll: -0.07, dist: 2, lift: 0, pull: 0.17, sink: 1.5, trail: 0.6, arms: 0, glow: 0.05, flash: 0, dim: 0.9, dust: 0.7, cloud: 0.8, twist: 0.9 };
+const RIM = { x: 0.05, y: 0.18, pitch: 0.38, roll: -0.18, dist: 1.5, lift: 0, pull: 0.46, sink: 1.9, trail: 0.6, arms: 0, glow: 0.12, flash: 0, dim: 0.95, dust: 1, cloud: 0.25, twist: 1.6 };
+const NECK = { x: 0.1, y: 0.42, pitch: 0.42, roll: -0.24, dist: 1.15, lift: 0, pull: 0.6, sink: 1.9, trail: 0.62, arms: 0, glow: 0.75, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
+const LIGHT = { x: 0.1, y: 0.16, pitch: 0.55, roll: -0.34, dist: 0.5, lift: -0.75, pull: 0.6, sink: 1.9, trail: 0.7, arms: 0, glow: 1.5, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
+const INSIDE = { x: 0, y: -0.08, pitch: 0.66, roll: 0.24, dist: 2.7, lift: 0, pull: 0.55, sink: 1, trail: 0.4, arms: 0.9, glow: 0.05, flash: 0, dim: 1.1, dust: 0.6, cloud: 0, twist: 2 };
 const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, roll: 0, dist: 2.3, lift: 0, pull: 0.5, sink: 1, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75, dust: 0.35, cloud: 0, twist: 1.5 };
 
 // The flight: where the camera is at which point of the journey
-const FLIGHT = [[0.03, REST], [0.2, SKIM], [0.36, RIM], [0.56, LIGHT]];
+const FLIGHT = [[0, REST], [0.17, LEAN], [0.34, RIM], [0.48, NECK], [0.62, LIGHT]];
+// The tilt swings the light further aside on a narrow screen, so aim further too
+const TALL_FLIGHT = FLIGHT.slice(1).map(([at, shot]) => [at, { ...shot, x: shot.x * 2.7 }]);
 const ENTER = FLIGHT[FLIGHT.length - 1][0]; // behind the flash, the scene changes here
 
 // A smooth curve through the stops: it never pauses at one or swings past it
@@ -54,8 +57,8 @@ function along(stops, p) {
 export function journeyShot(p, portrait) {
   if (p < ENTER) {
     const tall = { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1, dim: 1.3 };
-    const shot = along(portrait ? [[FLIGHT[0][0], tall], ...FLIGHT.slice(1)] : FLIGHT, p);
-    shot.flash = clamp((p - 0.44) / (ENTER - 0.44 - 0.005)) ** 1.5;
+    const shot = along(portrait ? [[0, tall], ...TALL_FLIGHT] : FLIGHT, p);
+    shot.flash = clamp((p - 0.51) / (ENTER - 0.51 - 0.005)) ** 1.5;
     return shot;
   }
   const t = ramp(ENTER, 1, p);
@@ -72,9 +75,9 @@ export function journeyShot(p, portrait) {
  * scroll, the flight stays a flight and the light takes its time.
  */
 export function follow(shown, p, dt) {
-  const slow = ramp(0.4, 0.44, shown) * (1 - ramp(0.66, 0.72, shown));
+  const slow = ramp(0.44, 0.49, shown) * (1 - ramp(0.73, 0.79, shown));
   const leaving = 1 + 0.4 * ramp(0.95, 1, p) * (1 - slow); // the next section is already arriving
-  const step = lerp(0.36, 0.13, slow) * leaving * dt;
+  const step = lerp(0.45, 0.122, slow) * leaving * dt;
   return shown + clamp(p - shown, -step, step);
 }
 

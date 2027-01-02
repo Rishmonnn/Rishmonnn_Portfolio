@@ -54,7 +54,11 @@
 }
 html {
   scroll-behavior: smooth;
+  scrollbar-width: none; /* no scroll bar; the page still scrolls as usual */
   background: var(--onyx);
+}
+html::-webkit-scrollbar {
+  display: none; /* the same for older Safari */
 }
 body {
   overflow-x: clip;

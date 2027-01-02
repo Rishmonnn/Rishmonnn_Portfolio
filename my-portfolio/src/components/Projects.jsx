@@ -15,22 +15,21 @@ export default function Projects() {
   return (
     <section id="projects" className="sheet work">
       <div className="wrap">
-        <div className="work-head">
-          <h2 className="big">Selected works</h2>
-          <div className="filters" role="group" aria-label="Filter projects">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setActive(category)}
-                aria-pressed={active === category}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
+        <h2 className="giant">Selected works</h2>
+        <div className="filters" role="group" aria-label="Filter projects">
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => setActive(category)}
+              aria-pressed={active === category}
+            >
+              {category}
+            </button>
+          ))}
         </div>
 
-        {/* Each card falls into the next one: see useSwallowStack */}
+        {/* Each card falls into the next one, in front of the title that stays
+            put behind them: see useSwallowStack */}
         <div className="stack" ref={stackRef}>
           {visible.map((project, i) => (
             <article

@@ -1,15 +1,52 @@
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import site from "../data/site";
 
 const links = [
-  { href: "#about", label: "About" },
-  { href: "#projects", label: "Work" },
-  { href: "#experience", label: "Experience" },
-  { href: "#contact", label: "Contact" },
+  { id: "about", label: "About" },
+  { id: "projects", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
 ];
+
+// The section in the middle of the screen, or null during the fall and the loop
+function useCurrent() {
+  const [current, setCurrent] = useState(null);
+  useEffect(() => {
+    let raf = 0;
+    const look = () => {
+      raf = 0;
+      const middle = window.innerHeight * 0.5;
+      const found = links.find(({ id }) => {
+        const b = document.getElementById(id).getBoundingClientRect();
+        return b.top <= middle && b.bottom > middle;
+      });
+      setCurrent(found?.id ?? null);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(look);
+    };
+    // A link straight to a section arrives before the section exists
+    const { hash } = window.location;
+    if (links.some(({ id }) => hash === `#${id}`)) {
+      document.querySelector(hash).scrollIntoView({ behavior: "instant" });
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+  return current;
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const current = useCurrent();
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     if (!open) return;
@@ -21,9 +58,14 @@ export default function Navbar() {
   return (
     <>
       <div id="menu" className={`menu ${open ? "open" : ""}`}>
-        {links.map((link) => (
-          <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
-            {link.label}
+        {links.map(({ id, label }) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            aria-current={current === id ? "true" : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {label}
           </a>
         ))}
       </div>
@@ -32,9 +74,16 @@ export default function Navbar() {
           {site.name}
         </a>
         <nav aria-label="Main">
-          {links.map((link) => (
-            <a key={link.href} href={link.href}>
-              {link.label}
+          {links.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} aria-current={current === id ? "true" : undefined}>
+              {current === id && (
+                <motion.span
+                  className="here"
+                  layoutId="here"
+                  transition={reduce ? { duration: 0 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                />
+              )}
+              <span>{label}</span>
             </a>
           ))}
         </nav>

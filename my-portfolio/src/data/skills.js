@@ -2,9 +2,9 @@
  * Skills shown in the About section.
  *
  *   name  full label (used in the readout and the mobile list)
- *   short label printed on the orbiting chip (keep it under ~8 characters)
- *   ring  0 = inner ring (closest to the core), 1 = middle, 2 = outer
- *   note  what you used it for. Shown when a chip is hovered or focused.
+ *   short label that orbits the hole (keep it under ~8 characters)
+ *   ring  0 = inner ring (closest to the hole), 1 = middle, 2 = outer
+ *   note  what you used it for. Shown when a skill is hovered, tapped or focused.
  *
  * The notes below are drafts written from your bio. Edit any that
  * don't match what you actually did.

@@ -29,7 +29,9 @@ export default function Contact() {
     <section id="contact" className="sheet contact">
       <div className="wrap contact-grid">
         <div>
-          <h2 className="big">Get in touch</h2>
+          <h2 className="giant">
+            <span>Get in</span> <span>touch</span>
+          </h2>
           <p className="contact-intro">
             Have a project, an opportunity, or just want to say hi? Send me a
             message.

@@ -31,7 +31,7 @@ export default function About() {
   return (
     <section id="about" className="sheet about">
       <div className="wrap">
-        <h2 className="tag">About</h2>
+        <h2 className="unseen">About</h2>
         <p className="statement" ref={ref}>
           {STATEMENT.split(" ").map((word, i) => (
             <span key={i}>{word} </span>

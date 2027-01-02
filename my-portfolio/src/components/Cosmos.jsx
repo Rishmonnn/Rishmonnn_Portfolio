@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { createEngine } from "../cosmos/engine";
+import { createRing } from "../cosmos/ring";
 import {
   ENTER,
   INTRO,
+  RINGS,
   clamp,
   corePoint,
   deepShot,
@@ -12,6 +14,7 @@ import {
   introWord,
   journeyShot,
   lerp,
+  onDisc,
   ramp,
   swallow,
 } from "../cosmos/director";
@@ -25,6 +28,11 @@ const HEADLINE = [
 ];
 
 const ZOOM = 1.5;
+
+// Which eighth of the circle each skill sits in, in the order of
+// data/skills.js. Of all the orders, this one leaves the most room between
+// the words on every screen size.
+const SEATS = [0, 4, 3, 2, 6, 1, 5, 7];
 
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,6 +59,11 @@ export default function Cosmos() {
     const journey = document.getElementById("home");
     const deep = document.getElementById("experience");
     const loop = document.getElementById("loop");
+    const letters = [...loop.querySelectorAll("[data-letter]")];
+    const orbit = deep.querySelector(".orbit");
+    const skills = [...orbit.querySelectorAll("[data-skill]")];
+    const figure = profile.querySelector(".profile-photo");
+    const ring = createRing(...profile.querySelectorAll("[data-ring]"), window.innerWidth < 768 ? 220 : 560);
 
     let engine = null;
     try {
@@ -65,10 +78,14 @@ export default function Cosmos() {
     let portrait = false;
     let marks = { journey: 1, deepTop: 0, deepEnd: 0, loopTop: 0, loopEnd: 1 };
     let rest = [];
+    let letterRest = [];
+    let box = { x: 0, y: 0, width: 1, height: 1 }; // the portrait
     let y = window.scrollY; // smoothed scroll position
     let shown = null; // how far along the journey the picture is
     let flow = Math.random();
     let rot = 0;
+    let round = 0.3; // how far the skills have gone round
+    let pace = 1; // 0 while one of them is held
     let last = performance.now();
     let raf = 0;
     // Seconds into the entrance. Skipped when you arrive further down the page
@@ -87,10 +104,17 @@ export default function Cosmos() {
         journey: Math.max(journey.offsetHeight - h, 1),
         deepTop: top(deep) - h,
         deepEnd: top(deep) + deep.offsetHeight,
-        loopTop: loop?.offsetHeight ? top(loop) : Infinity,
+        loopTop: loop.offsetHeight ? top(loop) : Infinity,
         loopEnd: max,
       };
-      for (const el of [title, ...words]) el.style.transform = "";
+      for (const el of [title, ...words, ...letters]) el.style.transform = "";
+      const sheet = loop.firstElementChild.getBoundingClientRect();
+      letterRest = letters.map((el) => {
+        const b = el.getBoundingClientRect();
+        return { x: b.left + b.width / 2 - sheet.left, y: b.top + b.height / 2 - sheet.top };
+      });
+      box = { x: figure.offsetLeft, y: figure.offsetTop, width: figure.offsetWidth, height: figure.offsetHeight };
+      ring.resize(w, h, box);
       rest = words.map((el) => {
         const b = el.getBoundingClientRect();
         return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
@@ -123,9 +147,17 @@ export default function Cosmos() {
       rot += dt * 0.03 * SPIN;
 
       // journeyShot(0) is both the top of the page and the end of the loop
-      let shot = inDeep
-        ? deepShot(clamp((y - marks.deepTop) / (marks.deepEnd - marks.deepTop)))
-        : journeyShot(inLoop ? 0 : p, portrait);
+      let shot;
+      let field = null; // where the skills are on screen
+      let arriving = 0;
+      if (inDeep) {
+        field = orbit.getBoundingClientRect();
+        // Above the middle: the near side of the disc takes more room than the far side
+        const middle = field.top + field.height * (portrait ? 0.42 : 0.34);
+        arriving = ramp(1.2, 0.72, middle / h);
+        const spot = { x: ((field.left + field.width / 2) / w) * 2 - 1, y: 1 - (2 * middle) / h };
+        shot = deepShot(arriving, spot, portrait);
+      } else shot = journeyShot(inLoop ? 0 : p, portrait);
       if (entering) shot = introShot(shot, intro);
       shot.x += mouse.x * 0.02;
       shot.y -= mouse.y * 0.02;
@@ -137,6 +169,23 @@ export default function Cosmos() {
       const cy = ((1 - core.coreY) / 2) * h;
       hole.x = cx;
       hole.y = cy;
+
+      // The skills ride the disc, at one steady pace unless you hold one
+      if (inDeep) {
+        pace += ((orbit.dataset.held === undefined ? 1 : 0) - pace) * Math.min(1, dt * 7);
+        round += dt * 0.075 * SPIN * pace;
+        const reach = (field.width * (portrait ? 0.42 : 0.33) * shot.dist * 2) / (ZOOM * h);
+        skills.forEach((el, i) => {
+          const r = reach * RINGS[el.dataset.skill];
+          const at = onDisc({ ...shot, x: core.x, y: core.y }, ZOOM, w / h, r, round + SEATS[i] * (Math.PI / 4));
+          const sx = ((at.x + 1) / 2) * w - field.left;
+          const sy = ((1 - at.y) / 2) * h - field.top;
+          const size = clamp(at.size, 0.72, 1.4);
+          el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${size})`;
+          el.style.opacity = ramp(0.35, 1, arriving) * clamp(at.size * 1.15 - 0.3, 0.55, 1);
+          el.style.zIndex = Math.round(at.size * 100);
+        });
+      }
 
       // You fly through the headline on the way in: it doubles in size every
       // quarter of a screen. At the end of the page the hole throws it back out
@@ -170,15 +219,29 @@ export default function Cosmos() {
         profile.style.setProperty("--in", ramp(ENTER, 0.86, p));
         profile.style.setProperty("--mx", still ? 0 : mouse.x);
         profile.style.setProperty("--my", still ? 0 : mouse.y);
+        // Until the mouse moves, the light comes from the upper left
+        const light = mouse.moved ? { x: ((mouse.x + 1) / 2) * w, y: ((mouse.y + 1) / 2) * h } : { x: box.x, y: h * 0.25 };
+        profile.style.setProperty("--lx", `${light.x - box.x}px`);
+        profile.style.setProperty("--ly", `${light.y - box.y}px`);
+        ring.draw(rot * 2.6, ramp(ENTER + 0.02, 0.84, p));
       }
 
       // The hole opening in the last sheet
-      if (loop && inLoop) {
+      if (inLoop) {
         const r = lerpRadius(q, w, h, portrait);
         loop.style.setProperty("--x", `${cx}px`);
         loop.style.setProperty("--y", `${cy}px`);
         loop.style.setProperty("--r", `${r}px`);
         loop.style.setProperty("--hint", String(1 - ramp(0.05, 0.3, q)));
+        // Your name goes in first, the nearest letter leading
+        const far = Math.max(...letterRest.map((b) => Math.hypot(b.x - cx, b.y - cy)));
+        letters.forEach((el, i) => {
+          const dx = letterRest[i].x - cx;
+          const dy = letterRest[i].y - cy;
+          const wait = (Math.hypot(dx, dy) / far) * 0.55;
+          const t = clamp((clamp((q - 0.02) / 0.5) - wait) / 0.45);
+          swallow(el, dx, dy, t * t * (3 - 2 * t), 2.6);
+        });
       }
     }
 
@@ -206,6 +269,7 @@ export default function Cosmos() {
     function onPointer(e) {
       mouse.tx = (e.clientX / w - 0.5) * 2;
       mouse.ty = (e.clientY / h - 0.5) * 2;
+      mouse.moved ||= e.pointerType === "mouse";
     }
 
     function paintStill() {

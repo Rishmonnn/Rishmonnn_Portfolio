@@ -108,11 +108,9 @@ export default function Cosmos() {
       sheets.style.transform = "";
       const top = (el) => el.getBoundingClientRect().top + window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const stack = document.querySelector(".stack").getBoundingClientRect();
       marks = {
         journey: Math.max(journey.offsetHeight - h * (1 + HOLD_VH), 1),
-        // The last poster already falls into this hole
-        deepTop: Math.min(top(deep) - h, stack.bottom + window.scrollY - h * 1.8),
+        deepTop: top(deep) - h,
         deepEnd: top(deep) + deep.offsetHeight,
         loopTop: loop.offsetHeight ? top(loop) : Infinity,
         loopEnd: max,

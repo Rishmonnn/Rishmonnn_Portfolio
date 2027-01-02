@@ -3,8 +3,7 @@ import scenes from "../art/scenes";
 
 /*
  * Draws one of the scenes in src/art/scenes.js. It only runs while it is on
- * screen. Projects.jsx sets data-fall (0 to 1) as something drops into the
- * middle, which makes everything spin up and the mouth light up.
+ * screen.
  */
 export default function Artwork({ kind, still = false }) {
   const ref = useRef(null);
@@ -30,32 +29,19 @@ export default function Artwork({ kind, still = false }) {
         canvas.height = ph;
       }
       const unit = Math.min(pw, ph) / 2;
-      const fall = Number(canvas.dataset.fall) || 0;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
       g.clearRect(0, 0, pw, ph);
       g.setTransform(unit, 0, 0, unit, pw / 2, ph / 2);
       g.lineCap = "round";
       draw(g, time, pw / 2 / unit, ph / 2 / unit);
-
-      const lit = Math.sin(Math.min(fall, 1) * Math.PI) * 0.9;
-      if (lit > 0.01) {
-        const glow = g.createRadialGradient(0, 0, 0, 0, 0, 0.75);
-        glow.addColorStop(0, "rgba(255, 255, 255, 1)");
-        glow.addColorStop(0.3, "rgba(214, 200, 255, 0.55)");
-        glow.addColorStop(1, "rgba(173, 148, 255, 0)");
-        g.globalAlpha = lit;
-        g.fillStyle = glow;
-        g.fillRect(-1, -1, 2, 2);
-      }
     }
 
     function frame(now) {
       raf = requestAnimationFrame(frame);
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      if (canvas.dataset.gone) return; // swallowed, nobody can see it
-      time += dt * (1 + 5 * (Number(canvas.dataset.fall) || 0));
+      time += dt;
       paint();
     }
 

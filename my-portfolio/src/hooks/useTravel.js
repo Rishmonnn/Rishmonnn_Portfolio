@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import projects from "../data/projects";
 import { swallow } from "../cosmos/director";
 import { travel } from "../cosmos/trip";
-import { scrollToCard } from "./useSwallowStack";
+import { scrollToCard } from "./useCardSlide";
 
 /*
  * Every link inside the site goes through the hole: #about jumps to a section,

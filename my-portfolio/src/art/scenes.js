@@ -3,7 +3,7 @@
  *
  * Every scene works in the same space: (0, 0) is the middle of the picture,
  * 1 is half of its shorter side, and it ends at -X..X and -Y..Y. The middle is
- * always the mouth, because that is where the previous card falls in.
+ * always the mouth: opening a project pulls the drawing into it.
  *
  * To add one: write a function that returns draw(g, time, X, Y), put it in
  * `scenes` at the bottom, and use its name as `art` in data/projects.js.

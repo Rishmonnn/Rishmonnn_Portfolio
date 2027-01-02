@@ -1,12 +1,10 @@
-import { useState } from "react";
 import projects from "../data/projects";
 import useSwallowStack from "../hooks/useSwallowStack";
 import Artwork from "./Artwork";
 
 const categories = ["All", ...new Set(projects.map((p) => p.category))];
 
-export default function Projects() {
-  const [active, setActive] = useState("All");
+export default function Projects({ filter: active, onFilter }) {
   const stackRef = useSwallowStack(active);
   const visible = projects.filter(
     (p) => active === "All" || p.category === active,
@@ -20,7 +18,7 @@ export default function Projects() {
           {categories.map((category) => (
             <button
               key={category}
-              onClick={() => setActive(category)}
+              onClick={() => onFilter(category)}
               aria-pressed={active === category}
             >
               {category}
@@ -34,7 +32,8 @@ export default function Projects() {
           {visible.map((project, i) => (
             <article
               className="slot"
-              key={project.id}
+              key={project.slug}
+              id={`card-${project.slug}`}
               style={{ "--over": visible.length - i }}
             >
               <div className="card">
@@ -55,6 +54,14 @@ export default function Projects() {
                     ))}
                   </ul>
                   <p className="card-links">
+                    {/* Reaches over the whole card, see .card-open in the CSS */}
+                    <a
+                      className="card-open"
+                      href={`#work/${project.slug}`}
+                      aria-label={`Open project: ${project.title}`}
+                    >
+                      Open project
+                    </a>
                     <a href={project.live} target="_blank" rel="noreferrer">
                       See it live
                     </a>

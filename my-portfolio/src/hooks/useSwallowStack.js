@@ -1,6 +1,19 @@
 import { useEffect, useRef } from "react";
 import { clamp, hole, ramp, swallow } from "../cosmos/director";
 
+/* Scrolls to where a card is pinned with nothing falling yet */
+export function scrollToCard(slot) {
+  const stack = slot.parentElement;
+  const slots = [...stack.children];
+  const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
+  const above = slots.slice(0, slots.indexOf(slot)).reduce((sum, el) => sum + el.offsetHeight + gap, 0);
+  const pinned = parseFloat(getComputedStyle(slot).top);
+  window.scrollTo({
+    top: stack.getBoundingClientRect().top + window.scrollY + above - pinned,
+    behavior: "instant",
+  });
+}
+
 /*
  * Cards pin one after the other. As the next one comes up, the one on screen
  * falls into the middle of its artwork. The last card has nothing after it,
@@ -25,6 +38,7 @@ export default function useSwallowStack(key) {
     }));
     let raf = 0;
     let last = 0;
+    let before = 0; // where the page was scrolled to
 
     function goal(i, vh) {
       const next = slots[i + 1];
@@ -50,10 +64,13 @@ export default function useSwallowStack(key) {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
       const vh = window.innerHeight;
+      // After a jump the cards are simply there or gone, nothing falls
+      const jumped = !dt || Math.abs(window.scrollY - before) > vh;
+      before = window.scrollY;
       const ease = 1 - Math.pow(0.0008, dt);
       slots.forEach((slot, i) => {
         const to = goal(i, vh);
-        if (slot.t === null) slot.t = to;
+        if (slot.t === null || jumped) slot.t = to;
         else slot.t += (to - slot.t) * ease;
         if (Math.abs(to - slot.t) < 0.0008) slot.t = to;
         const { t, card } = slot;
@@ -90,13 +107,7 @@ export default function useSwallowStack(key) {
     function onFocus(e) {
       const i = slots.findIndex(({ el }) => el.contains(e.target));
       if (i < 0 || slots[i].t < 0.1) return;
-      const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
-      const above = slots.slice(0, i).reduce((sum, { el }) => sum + el.offsetHeight + gap, 0);
-      const pinned = parseFloat(getComputedStyle(slots[i].el).top);
-      window.scrollTo({
-        top: stack.getBoundingClientRect().top + window.scrollY + above - pinned,
-        behavior: "instant",
-      });
+      scrollToCard(slots[i].el);
     }
     stack.addEventListener("focusin", onFocus);
 

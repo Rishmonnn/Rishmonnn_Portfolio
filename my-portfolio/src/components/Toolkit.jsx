@@ -2,14 +2,15 @@ import { useState } from "react";
 import skills from "../data/skills";
 
 // The skills circle the real hole behind the page: Cosmos.jsx puts each one
-// in its place on the disc, and holds them still while you look at one.
+// in its place on the disc, holds them still while you look at one, and lights up
+// the stream it rides on.
 export default function Toolkit() {
   const [active, setActive] = useState(null);
 
   return (
     <div className="wrap toolkit">
       <h2 className="giant">Toolkit</h2>
-      <ul className="orbit" data-held={active ? "" : undefined}>
+      <ul className="orbit" data-held={active ? skills.indexOf(active) : undefined}>
         {skills.map((skill) => (
           <li key={skill.name} data-skill={skill.ring}>
             <button

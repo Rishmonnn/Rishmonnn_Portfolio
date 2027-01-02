@@ -32,6 +32,9 @@ const LIGHT = { x: 0, y: 0, pitch: 1, roll: -0.8, dist: 0.12, lift: -1.7, pull: 
 const DEEP = { x: -0.56, y: -0.28, pitch: 0.95, roll: 0.16, dist: 2.3, lift: 0, pull: 0.5, sink: 1, lead: 0, trail: 0.7, arms: 0.2, glow: 0.04, flash: 0, dim: 0.72, dust: 0.45, cloud: 0, twist: 1.5 };
 const TOOLS = { ...DEEP, pitch: 0.62, roll: -0.1, pull: 0.3, arms: 0, dim: 0.62 };
 
+// A trip between two parts of the page flies at this from further out to close by
+export const TRIP = { ...DEEP, x: 0, y: 0, pitch: 0.72, roll: -0.2, dist: 1.9, pull: 0.6, arms: 0, dim: 0.95, dust: 0.9 };
+
 // The flight: where the camera is at which point of the journey
 const FLIGHT = [[0, REST], [0.17, LEAN], [0.29, RIM], [0.39, MOUTH], [0.52, THROAT], [0.64, LIGHT]];
 export const ENTER = FLIGHT[FLIGHT.length - 1][0]; // behind the light, the portrait takes over here

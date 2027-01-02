@@ -27,6 +27,7 @@ const HEAT = `
 const SPIRAL = `
   uniform float uFlow, uRot, uPull, uPitch, uRoll, uDist, uLift, uTrail, uArms, uZoom;
   uniform vec2 uRes, uCore;
+  uniform vec3 uBand; // the lit stream: how far out, which way, how bright
   const float RMIN = 0.05;
   const float SPAN = 4.25;   // log(outer radius / inner radius)
   const float WIND = 4.6;    // how tightly the spiral winds
@@ -49,6 +50,11 @@ const SPIRAL = `
   float hot(float r) { return exp(-r * mix(1.25, 4.2, clamp(uPull - 0.1, 0.0, 1.0))); }
   // The side turning towards you looks brighter, the side turning away dimmer
   float beam(float ang) { return 1.0 + 0.5 * cos(ang) * cos(uPitch); }
+  // 1 in the middle of the lit stream, and a little less round the far side
+  float lit(float r, float ang) {
+    float d = (r - uBand.x) / (0.07 + 0.13 * uBand.x);
+    return uBand.z * exp(-d * d) * (0.7 + 0.3 * cos(ang - uBand.y));
+  }
   // Nothing shines inside the hole. Its edge moves down as the funnel deepens
   float edge(float life) {
     float deep = clamp(uPull - 0.1, 0.0, 1.0);
@@ -88,9 +94,11 @@ const STREAK_VS = `#version 300 es
     float gas = 0.1 * sin(3.1416 * x) * smoothstep(0.15, 0.7, a.w);
     vA = mix(line, gas, uGas) * smoothstep(0.0, 0.06, life) * edge(life)
        * mix(0.6, 1.35, hot(r)) * beam(ang)
-       * mix(1.0, 0.08 + 1.5 * arm * arm, uArms) * uDim;
+       * mix(1.0, 0.08 + 1.5 * arm * arm, uArms) * uDim
+       * (1.0 - 0.35 * uBand.z + 3.2 * lit(r, ang));
     vSide = aCorner.y;
-    vHeat = hot(r) * 0.74 + aMore.y * aMore.y * 0.55 * (1.0 - 0.6 * uGas) + 0.14 * (beam(ang) - 1.0);
+    vHeat = hot(r) * 0.74 + aMore.y * aMore.y * 0.55 * (1.0 - 0.6 * uGas) + 0.14 * (beam(ang) - 1.0)
+       + 0.34 * lit(r, ang);
   }`;
 
 const STREAK_FS = `#version 300 es
@@ -127,7 +135,8 @@ const DUST_VS = `#version 300 es
     // The bigger it looks, the fainter, and grains too small to draw dim too
     vA = uDust * min(size / least, 1.0) * (0.06 + 0.94 / (1.0 + pow(size / (8.0 * uDpr), 2.0)))
        * (0.16 + 0.84 * max(light * light * light, rare)) * beam(ang) * mix(0.75, 1.5, hot(radius(logr)))
-       * smoothstep(0.0, 0.08, life) * edge(life) * smoothstep(0.04, 0.2, a.w);
+       * smoothstep(0.0, 0.08, life) * edge(life) * smoothstep(0.04, 0.2, a.w)
+       * (1.0 + 2.5 * lit(radius(logr), ang));
     vHeat = hot(radius(logr)) * 0.5 + 0.2 + 0.6 * fract(aSeed.w * 7.0);
   }`;
 
@@ -493,6 +502,7 @@ export function createEngine(canvas, count, grains) {
         gl.useProgram(p);
         gl.uniform2f(at.uRes, w, h);
         gl.uniform2f(at.uCore, s.x, s.y);
+        gl.uniform3f(at.uBand, ...s.band);
         for (const [name, value] of [
           ["uFlow", s.flow], ["uRot", s.rot], ["uPull", s.pull], ["uPitch", s.pitch], ["uRoll", s.roll],
           ["uDist", s.dist], ["uLift", s.lift], ["uTrail", s.trail], ["uArms", s.arms],

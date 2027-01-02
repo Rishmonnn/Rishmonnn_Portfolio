@@ -5,6 +5,7 @@ import {
   ENTER,
   INTRO,
   RINGS,
+  TRIP,
   clamp,
   corePoint,
   deepShot,
@@ -18,6 +19,7 @@ import {
   ramp,
   swallow,
 } from "../cosmos/director";
+import { advance, createPortal, trip, tripPoint } from "../cosmos/trip";
 import { JOURNEY_VH, SPIN } from "../config";
 import Profile from "./Profile";
 
@@ -56,6 +58,8 @@ export default function Cosmos() {
     const title = stage.querySelector(".hero-title");
     const headline = title.querySelector("h1");
     const hint = title.querySelector("p");
+    const sheets = document.querySelector(".sheets");
+    const portal = createPortal(document.querySelector(".portal"));
     const journey = document.getElementById("home");
     const deep = document.getElementById("experience");
     const loop = document.getElementById("loop");
@@ -86,6 +90,8 @@ export default function Cosmos() {
     let rot = 0;
     let round = 0.3; // how far the skills have gone round
     let pace = 1; // 0 while one of them is held
+    const band = [0.5, 0, 0]; // the lit stream: how far out, which way, how bright
+    let pulled = null; // the page a trip is pulling on
     let last = performance.now();
     let raf = 0;
     // Seconds into the entrance. Skipped when you arrive further down the page
@@ -98,6 +104,8 @@ export default function Cosmos() {
       h = stage.clientHeight;
       portrait = w < 768 || w < h;
       engine?.resize(w, h);
+      portal.resize(w, h);
+      sheets.style.transform = "";
       const top = (el) => el.getBoundingClientRect().top + window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       marks = {
@@ -130,7 +138,8 @@ export default function Cosmos() {
       const inLoop = y > marks.loopTop - h;
       const inDeep = y > marks.deepTop && y < marks.deepEnd;
       const inJourney = y < marks.journey + h;
-      const visible = inJourney || inDeep || inLoop;
+      const inView = inJourney || inDeep || inLoop;
+      const visible = inView || trip.phase;
       stage.style.visibility = visible ? "visible" : "hidden";
       // Without motion it is two still pictures: the hole, then the portrait
       const reached = still ? Number(y > h / 2) : clamp(y / marks.journey);
@@ -139,6 +148,10 @@ export default function Cosmos() {
       else if (still || !inJourney || shown === null) shown = reached;
       else shown = follow(shown, reached, dt);
       const p = shown;
+      if (!trip.phase) {
+        portal.draw(); // put away
+        release();
+      }
       if (!visible) return; // covered by paper, nothing to draw
 
       const entering = intro < INTRO.end;
@@ -161,20 +174,43 @@ export default function Cosmos() {
       if (entering) shot = introShot(shot, intro);
       shot.x += mouse.x * 0.02;
       shot.y -= mouse.y * 0.02;
+      const arrived = inJourney && !inLoop && p >= ENTER;
+      if (trip.phase) {
+        // Always flying forwards, towards the hole and then out of it
+        const fly = { ...TRIP, dist: TRIP.dist - 0.5 * (trip.phase === "in" ? trip.k : 2 - trip.k) };
+        // The sections that show the hole already have a shot of their own
+        const t = inView && !arrived ? ramp(0, 1, trip.k) : 1;
+        shot = Object.fromEntries(Object.keys(fly).map((key) => [key, lerp(shot[key], fly[key], t)]));
+      }
       const core = corePoint(shot, ZOOM, w / h);
-      const arrived = !inDeep && !inLoop && p >= ENTER;
-      if (!arrived) engine?.draw({ ...shot, ...core, flow, rot, zoom: ZOOM });
+
+      // Holding a skill lights up the stream it rides on
+      const held = inDeep && orbit.dataset.held !== undefined ? Number(orbit.dataset.held) : -1;
+      // On a short phone the height is what runs out
+      const room = field && (portrait ? Math.min(field.width, field.height * 0.9) : field.width);
+      const reach = field ? (room * (portrait ? 0.42 : 0.33) * shot.dist * 2) / (ZOOM * h) : 1;
+      if (held >= 0) {
+        const r = reach * RINGS[skills[held].dataset.skill];
+        band[0] += (r - band[0]) * (band[2] < 0.05 ? 1 : Math.min(1, dt * 9));
+        band[1] = round + SEATS[held] * (Math.PI / 4);
+      }
+      band[2] += ((held >= 0 ? 1 : 0) - band[2]) * Math.min(1, dt * 6);
+      if (!arrived || trip.phase) engine?.draw({ ...shot, ...core, flow, rot, band, zoom: ZOOM });
 
       const cx = ((core.coreX + 1) / 2) * w;
       const cy = ((1 - core.coreY) / 2) * h;
       hole.x = cx;
       hole.y = cy;
+      const mouth = tripPoint(hole);
+      if (trip.phase) {
+        portal.draw(engine && canvasRef.current, mouth.x, mouth.y);
+        pull(mouth);
+      }
 
       // The skills ride the disc, at one steady pace unless you hold one
       if (inDeep) {
         pace += ((orbit.dataset.held === undefined ? 1 : 0) - pace) * Math.min(1, dt * 7);
         round += dt * 0.075 * SPIN * pace;
-        const reach = (field.width * (portrait ? 0.42 : 0.33) * shot.dist * 2) / (ZOOM * h);
         skills.forEach((el, i) => {
           const r = reach * RINGS[el.dataset.skill];
           const at = onDisc({ ...shot, x: core.x, y: core.y }, ZOOM, w / h, r, round + SEATS[i] * (Math.PI / 4));
@@ -182,14 +218,14 @@ export default function Cosmos() {
           const sy = ((1 - at.y) / 2) * h - field.top;
           const size = clamp(at.size, 0.72, 1.4);
           el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${size})`;
-          el.style.opacity = ramp(0.35, 1, arriving) * clamp(at.size * 1.15 - 0.3, 0.55, 1);
+          el.style.opacity = ramp(0.35, 1, arriving) * clamp(at.size * 1.15 - 0.3, 0.8, 1);
           el.style.zIndex = Math.round(at.size * 100);
         });
       }
 
       // You fly through the headline on the way in: it doubles in size every
       // quarter of a screen. At the end of the page the hole throws it back out
-      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : 0;
+      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : trip.k;
       const passed = inLoop ? 0 : p * JOURNEY_VH;
       const readable = eaten < 1 && passed < 1.05;
       title.style.visibility = readable ? "visible" : "hidden";
@@ -245,13 +281,37 @@ export default function Cosmos() {
       }
     }
 
+    function release() {
+      if (pulled) pulled.style.transform = "";
+      pulled = null;
+    }
+
+    // A trip drags the page in with it, and lets the next one settle
+    function pull(at) {
+      const page = document.querySelector("[data-pulled]") ?? sheets;
+      pulled = page;
+      const t = trip.k * trip.k;
+      const size = trip.phase === "in" ? 1 - 0.3 * t : 1 + 0.12 * t;
+      const top = page === sheets ? window.scrollY : 0;
+      page.style.transformOrigin = `${at.x}px ${at.y + top}px`;
+      page.style.transform = `rotate(${trip.phase === "in" ? 0.16 * t : 0}rad) scale(${size})`;
+    }
+
     function frame(now) {
       raf = requestAnimationFrame(frame);
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const passed = (now - last) / 1000;
+      const dt = Math.min(passed, 0.05);
       last = now;
       const target = window.scrollY;
       y += (target - y) * (1 - Math.pow(0.0015, dt));
       if (Math.abs(target - y) < 0.4) y = target;
+      // By the real clock, so a slow device shows fewer pictures, not a longer trip
+      if (advance(Math.min(passed, 0.16))) {
+        // Somewhere else now: start there, don't glide over
+        y = window.scrollY;
+        shown = null;
+        intro = INTRO.end;
+      }
       // Wait for the font, or the words would land in the wrong places
       if (intro < INTRO.end && (fontsReady || intro < INTRO.first - 0.1)) intro += dt;
       mouse.x += (mouse.tx - mouse.x) * 0.05;
@@ -298,11 +358,14 @@ export default function Cosmos() {
       paintStill();
       window.addEventListener("scroll", paintStill, { passive: true });
     } else {
+      trip.release = release;
+      trip.ready = true;
       raf = requestAnimationFrame(frame);
       window.addEventListener("pointermove", onPointer, { passive: true });
     }
 
     return () => {
+      trip.ready = false;
       cancelAnimationFrame(raf);
       clearTimeout(giveUp);
       observer.disconnect();

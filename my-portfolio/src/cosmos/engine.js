@@ -15,6 +15,15 @@ const PALETTE = {
   pale: rgb("#d9ccff"),
 };
 
+// White-hot next to the hole, cooling through pale and indigo to a deep violet
+const HEAT = `
+  vec3 heat(float t) {
+    vec3 c = mix(vec3(0.17, 0.07, 0.56), ${PALETTE.indigo} * 1.3, smoothstep(0.0, 0.34, t));
+    c = mix(c, ${PALETTE.pale}, smoothstep(0.34, 0.72, t));
+    return mix(c, ${PALETTE.white}, smoothstep(0.72, 1.0, t));
+  }
+`;
+
 const SPIRAL = `
   uniform float uFlow, uRot, uPull, uPitch, uRoll, uDist, uLift, uTrail, uArms, uZoom;
   uniform vec2 uRes, uCore;
@@ -34,6 +43,17 @@ const SPIRAL = `
     vec2 q = mat2(cos(uRoll), sin(uRoll), -sin(uRoll), cos(uRoll)) * vec2(p.x, y);
     return vec4(uZoom * q.x / a + uCore.x * z, uZoom * q.y + uCore.y * z, 0.0, z);
   }
+
+  float radius(float logr) { return RMIN * exp(logr); }
+  // In a deep funnel only the very bottom is hot, or all you'd see is white
+  float hot(float r) { return exp(-r * mix(1.25, 4.2, clamp(uPull - 0.1, 0.0, 1.0))); }
+  // The side turning towards you looks brighter, the side turning away dimmer
+  float beam(float ang) { return 1.0 + 0.5 * cos(ang) * cos(uPitch); }
+  // Nothing shines inside the hole. Its edge moves down as the funnel deepens
+  float edge(float life) {
+    float deep = clamp(uPull - 0.1, 0.0, 1.0);
+    return smoothstep(mix(0.9, 1.0, deep), mix(0.8, 0.97, deep), life);
+  }
 `;
 
 const STREAK_VS = `#version 300 es
@@ -41,14 +61,15 @@ const STREAK_VS = `#version 300 es
   layout(location=0) in vec2 aCorner;  // x: 0 tail .. 1 head, y: -1 .. 1
   layout(location=1) in vec4 aSeed;    // life, angle, height, brightness
   layout(location=2) in vec2 aMore;    // speed, tint
-  uniform float uDpr, uDim;
-  out float vA; out float vSide; out float vTint;
+  uniform float uDpr, uDim, uGas;     // uGas 1: wide and faint, the glow between trails
+  out float vA; out float vSide; out float vHeat;
   ${SPIRAL}
   void main() {
     float life = fract(aSeed.x + uFlow * aMore.x);
     float logr = SPAN * pow(1.0 - life, 0.62);
     float ang = aSeed.y + uRot - logr * WIND;
-    float len = uTrail * (0.25 + aSeed.w * 1.1);
+    float r = radius(logr);
+    float len = uTrail * (0.25 + aSeed.w * 1.1) * (1.0 + 0.5 * uGas);
     float back = (1.0 - aCorner.x) * len;
     float e = 0.02;
     vec4 a = project(logr + back / WIND, ang - back, aSeed.z);
@@ -56,28 +77,31 @@ const STREAK_VS = `#version 300 es
     vec2 dir = (a.xy / a.w - b.xy / b.w) * uRes;
     vec2 n = normalize(vec2(-dir.y, dir.x) + 1e-5);
     float px = (0.42 + aSeed.w * aSeed.w * 0.75) * clamp(2.2 / a.w, 0.6, 3.2) * uDpr;
+    px *= mix(0.4, 1.0, aCorner.x); // thin at the tail
+    px = mix(px, min((0.05 + 0.07 * aSeed.w) * r * 0.75 / a.w, 0.09) * uRes.y, uGas);
     a.xy += n * aCorner.y * px / uRes * 2.0 * a.w;
     gl_Position = a;
     float arm = 0.5 + 0.5 * cos(5.0 * (ang - uRot + logr * (WIND + 1.5)) );
-    // A deep funnel is lined with trails further down
-    vA = smoothstep(0.0, 0.06, life) * smoothstep(1.0, mix(0.84, 0.97, clamp(uPull - 0.1, 0.0, 1.0)), life)
-       * (0.12 + 0.88 * pow(aSeed.w, 3.0))
-       * mix(1.0, 0.08 + 1.5 * arm * arm, uArms)
-       * pow(aCorner.x, 1.4) * smoothstep(0.02, 0.16, a.w) * uDim;
+    float x = aCorner.x;
+    float line = (0.12 + 0.88 * pow(aSeed.w, 3.0)) * pow(x, 1.4) * smoothstep(1.0, 0.93, x)
+       * smoothstep(0.02, 0.16, a.w);
+    float gas = 0.1 * sin(3.1416 * x) * smoothstep(0.15, 0.7, a.w);
+    vA = mix(line, gas, uGas) * smoothstep(0.0, 0.06, life) * edge(life)
+       * mix(0.6, 1.35, hot(r)) * beam(ang)
+       * mix(1.0, 0.08 + 1.5 * arm * arm, uArms) * uDim;
     vSide = aCorner.y;
-    vTint = aMore.y;
+    vHeat = hot(r) * 0.74 + aMore.y * aMore.y * 0.55 * (1.0 - 0.6 * uGas) + 0.14 * (beam(ang) - 1.0);
   }`;
 
 const STREAK_FS = `#version 300 es
   precision mediump float;
-  in float vA; in float vSide; in float vTint;
+  in float vA; in float vSide; in float vHeat;
+  uniform highp float uGas;
   out vec4 o;
+  ${HEAT}
   void main() {
-    float edge = 1.0 - vSide * vSide;
-    // Mostly indigo, some pale, about one in six white
-    vec3 c = mix(${PALETTE.indigo} * 1.3, ${PALETTE.pale}, smoothstep(0.4, 0.95, vTint));
-    if (vTint < 0.16) c = ${PALETTE.white};
-    o = vec4(c, vA * edge);
+    float soft = 1.0 - vSide * vSide;
+    o = vec4(heat(vHeat), vA * mix(soft, soft * soft, uGas));
   }`;
 
 // Loose dust drifting with the trails, above and below them. Close to the
@@ -86,30 +110,34 @@ const DUST_VS = `#version 300 es
   precision highp float;
   layout(location=0) in vec4 aSeed;    // life, angle, height, size
   uniform float uDpr, uDust;
-  out float vA; out float vTint;
+  out float vA; out float vHeat;
   ${SPIRAL}
   void main() {
     float life = fract(aSeed.x + uFlow);
     float logr = SPAN * pow(1.0 - life, 0.62);
     float h = aSeed.z * abs(aSeed.z);
-    vec4 a = project(logr, aSeed.y + uRot - logr * WIND, h * 0.5);
+    float ang = aSeed.y + uRot - logr * WIND;
+    vec4 a = project(logr, ang, h * 0.5);
     gl_Position = a;
-    float size = (0.0016 + 0.0034 * aSeed.w * aSeed.w) * uRes.y / max(a.w, 0.05);
+    // A great many faint specks, and now and then a bright one
+    float rare = pow(aSeed.w, 7.0), light = fract(aSeed.w * 53.0);
+    float size = (0.0013 + 0.0046 * rare) * uRes.y / max(a.w, 0.05);
     float most = 26.0 * uDpr, least = 1.3 * uDpr;
     gl_PointSize = clamp(size, least, most) + uDpr;
     // The bigger it looks, the fainter, and grains too small to draw dim too
     vA = uDust * min(size / least, 1.0) * (0.06 + 0.94 / (1.0 + pow(size / (8.0 * uDpr), 2.0)))
-       * smoothstep(0.0, 0.08, life) * (1.0 - smoothstep(0.9, 1.0, life)) * smoothstep(0.04, 0.2, a.w);
-    vTint = fract(aSeed.w * 7.0);
+       * (0.16 + 0.84 * max(light * light * light, rare)) * beam(ang) * mix(0.75, 1.5, hot(radius(logr)))
+       * smoothstep(0.0, 0.08, life) * edge(life) * smoothstep(0.04, 0.2, a.w);
+    vHeat = hot(radius(logr)) * 0.5 + 0.2 + 0.6 * fract(aSeed.w * 7.0);
   }`;
 
 const DUST_FS = `#version 300 es
   precision mediump float;
-  in float vA; in float vTint; out vec4 o;
+  in float vA; in float vHeat; out vec4 o;
+  ${HEAT}
   void main() {
     float r = length(gl_PointCoord - 0.5) * 2.0;
-    vec3 c = vTint < 0.45 ? ${PALETTE.white} : mix(${PALETTE.pale}, ${PALETTE.indigo} * 1.3, step(0.8, vTint));
-    o = vec4(c, vA * (1.0 - smoothstep(0.35, 1.0, r)));
+    o = vec4(heat(vHeat), vA * (1.0 - smoothstep(0.35, 1.0, r)));
   }`;
 
 const QUAD_VS = `#version 300 es
@@ -295,6 +323,7 @@ function program(gl, vs, fs) {
 }
 
 const SEGMENTS = 16;
+const GAS = 420; // wide faint ribbons of glowing gas
 const CLOUD_SCALE = 0.45; // of the size on the page
 
 export function createEngine(canvas, count, grains) {
@@ -342,9 +371,17 @@ export function createEngine(canvas, count, grains) {
 
   const specks = gl.createVertexArray();
   gl.bindVertexArray(specks);
-  buffer(Array.from({ length: grains }, () => [
-    Math.random(), Math.random() * Math.PI * 2, Math.random() * 2 - 1, Math.random(),
-  ]).flat());
+  // Most of it drifts loose, a third gathers in long loose streams
+  const around = () => Math.random() + Math.random() + Math.random() - 1.5;
+  const streams = Array.from({ length: 110 }, () => [
+    Math.random(), Math.random() * Math.PI * 2, 0.05 + Math.random() * 0.12, 0.08 + Math.random() * 0.22,
+  ]);
+  buffer(Array.from({ length: grains }, (_, i) => {
+    const [life, angle, long, wide] = streams[i % streams.length];
+    return i % 3
+      ? [Math.random(), Math.random() * Math.PI * 2, Math.random() * 2 - 1, Math.random()]
+      : [(life + around() * long + 1) % 1, angle + around() * wide, around() * 0.6, Math.random()];
+  }).flat());
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
 
@@ -464,7 +501,10 @@ export function createEngine(canvas, count, grains) {
       }
       gl.useProgram(streak.p);
       gl.bindVertexArray(trails);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, count);
+      for (const [gas, much] of [[1, GAS], [0, count]]) {
+        gl.uniform1f(streak.at.uGas, gas);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, much);
+      }
       gl.useProgram(dust.p);
       gl.bindVertexArray(specks);
       gl.drawArrays(gl.POINTS, 0, grains);

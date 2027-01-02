@@ -22,14 +22,14 @@ export const ramp = (a, b, v) => {
 // sink is how far down the funnel the light sits: 1 the mouth, 2 the bottom
 // lead is what x and y place: 0 the hole itself, 1 the light down inside it
 // dust and cloud are how much there is of each, twist winds the clouds up
-const REST = { x: 0.34, y: -0.3, pitch: 0.27, roll: 0, dist: 2.5, lift: 0, pull: 0.1, sink: 1, lead: 0, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85, dust: 0.3, cloud: 1, twist: 0.5 };
+const REST = { x: 0.34, y: -0.3, pitch: 0.27, roll: 0, dist: 2.5, lift: 0, pull: 0.1, sink: 1, lead: 0, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85, dust: 0.6, cloud: 1, twist: 0.5 };
 const LEAN = { x: 0.18, y: -0.1, pitch: 0.31, roll: -0.07, dist: 2, lift: 0, pull: 0.17, sink: 1.5, lead: 0, trail: 0.6, arms: 0, glow: 0.05, flash: 0, dim: 0.9, dust: 0.7, cloud: 0.8, twist: 0.9 };
 const RIM = { x: 0.04, y: -0.04, pitch: 0.42, roll: -0.2, dist: 1.35, lift: 0, pull: 0.5, sink: 1.5, lead: 0.5, trail: 0.6, arms: 0, glow: 0.1, flash: 0, dim: 0.95, dust: 1, cloud: 0.25, twist: 1.6 };
 const MOUTH = { x: 0, y: -0.04, pitch: 0.64, roll: -0.34, dist: 0.5, lift: -0.3, pull: 1, sink: 1.55, lead: 1, trail: 0.66, arms: 0, glow: 0.2, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
 const THROAT = { x: 0, y: 0, pitch: 0.86, roll: -0.55, dist: 0.13, lift: -1.14, pull: 1.1, sink: 1.65, lead: 1, trail: 0.7, arms: 0, glow: 0.3, flash: 0, dim: 1.1, dust: 1, cloud: 0, twist: 2 };
 const LIGHT = { x: 0, y: 0, pitch: 1, roll: -0.8, dist: 0.12, lift: -1.7, pull: 1.15, sink: 1.75, lead: 1, trail: 0.7, arms: 0, glow: 1.5, flash: 0, dim: 1.1, dust: 1, cloud: 0, twist: 2 };
 const INSIDE = { x: 0, y: -0.08, pitch: 0.66, roll: 0.24, dist: 2.7, lift: 0, pull: 0.55, sink: 1, lead: 0, trail: 0.4, arms: 0.9, glow: 0.05, flash: 0, dim: 1.1, dust: 0.6, cloud: 0, twist: 2 };
-const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, roll: 0, dist: 2.3, lift: 0, pull: 0.5, sink: 1, lead: 0, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75, dust: 0.35, cloud: 0, twist: 1.5 };
+const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, roll: 0, dist: 2.3, lift: 0, pull: 0.5, sink: 1, lead: 0, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.5, dust: 0.25, cloud: 0, twist: 1.5 };
 
 // The flight: where the camera is at which point of the journey
 const FLIGHT = [[0, REST], [0.17, LEAN], [0.29, RIM], [0.39, MOUTH], [0.52, THROAT], [0.64, LIGHT]];

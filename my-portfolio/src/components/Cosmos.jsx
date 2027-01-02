@@ -59,8 +59,8 @@ export default function Cosmos() {
 
     let engine = null;
     try {
-      engine = createEngine(canvasRef.current, window.innerWidth < 768 ? 4200 : 10000,
-        window.innerWidth < 768 ? 6000 : 18000);
+      const small = window.innerWidth < 768;
+      engine = createEngine(canvasRef.current, small ? 4200 : 10000, small ? 20000 : 64000);
     } catch (error) {
       console.warn("The background could not start:", error);
     }

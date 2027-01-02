@@ -59,7 +59,8 @@ const STREAK_VS = `#version 300 es
     a.xy += n * aCorner.y * px / uRes * 2.0 * a.w;
     gl_Position = a;
     float arm = 0.5 + 0.5 * cos(5.0 * (ang - uRot + logr * (WIND + 1.5)) );
-    vA = smoothstep(0.0, 0.06, life) * smoothstep(1.0, 0.84, life)
+    // A deep funnel is lined with trails further down
+    vA = smoothstep(0.0, 0.06, life) * smoothstep(1.0, mix(0.84, 0.97, clamp(uPull - 0.1, 0.0, 1.0)), life)
        * (0.12 + 0.88 * pow(aSeed.w, 3.0))
        * mix(1.0, 0.08 + 1.5 * arm * arm, uArms)
        * pow(aCorner.x, 1.4) * smoothstep(0.02, 0.16, a.w) * uDim;

@@ -1,11 +1,11 @@
 /*
  * Turns scroll position into a picture.
  *
- *   journey 0.00 - 0.17  the headline is swallowed, word by word
- *   journey 0.04 - 0.22  down to the disc, skimming through its dust
- *   journey 0.22 - 0.45  over the rim, tipping into the funnel
- *   journey 0.45 - 0.60  down the funnel, until the light fills the view
- *   journey 0.60 - 0.93  inside: projects spiral into the centre
+ *   journey 0.00 - 0.24  the headline is swallowed, word by word
+ *   journey 0.03 - 0.20  down to the disc, skimming through its dust
+ *   journey 0.20 - 0.56  over the rim and into the funnel, until the light
+ *                        at the bottom fills the view
+ *   journey 0.56 - 0.93  inside: projects spiral into the centre
  *   journey 0.93 - 1.00  light opens from the centre and becomes the page
  *   loop    0.00 - 1.00  the hole opens in the page, back to journey 0
  */
@@ -22,14 +22,13 @@ export const ramp = (a, b, v) => {
 // dust and cloud are how much there is of each, twist winds the clouds up
 const REST = { x: 0.34, y: -0.3, pitch: 0.27, roll: 0, dist: 2.5, lift: 0, pull: 0.1, sink: 1, trail: 0.62, arms: 0, glow: 0.04, flash: 0, dim: 0.85, dust: 0.3, cloud: 1, twist: 0.5 };
 const SKIM = { x: 0.16, y: -0.12, pitch: 0.12, roll: -0.2, dist: 1.25, lift: 0, pull: 0.3, sink: 1, trail: 0.6, arms: 0, glow: 0.05, flash: 0, dim: 0.9, dust: 1, cloud: 0.8, twist: 0.9 };
-const RIM = { x: 0, y: 0.12, pitch: 0.66, roll: -0.34, dist: 1.35, lift: -0.1, pull: 0.95, sink: 1.5, trail: 0.7, arms: 0, glow: 0.35, flash: 0, dim: 0.9, dust: 1, cloud: 0, twist: 2 };
-const FUNNEL = { x: 0, y: 0, pitch: 1.2, roll: -0.7, dist: 1.05, lift: -0.75, pull: 1.15, sink: 2, trail: 0.75, arms: 0, glow: 0.75, flash: 0, dim: 0.95, dust: 1, cloud: 0, twist: 2 };
-const LIGHT = { x: 0, y: 0, pitch: 1.5, roll: -1.3, dist: 0.7, lift: -2.3, pull: 1.15, sink: 2, trail: 0.8, arms: 0, glow: 1.5, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
-const INSIDE = { x: 0, y: 0, pitch: 1.5, roll: 0, dist: 2.7, lift: 0, pull: 0.55, sink: 1, trail: 0.3, arms: 1, glow: 0.05, flash: 0, dim: 1.3, dust: 0.5, cloud: 0, twist: 2 };
+const RIM = { x: 0.04, y: 0.05, pitch: 0.42, roll: -0.32, dist: 1.25, lift: -0.1, pull: 0.85, sink: 1.2, trail: 0.7, arms: 0, glow: 0.3, flash: 0, dim: 0.9, dust: 1, cloud: 0.15, twist: 1.6 };
+const LIGHT = { x: 0, y: 0, pitch: 0.78, roll: -0.5, dist: 0.5, lift: -1, pull: 1.15, sink: 1.1, trail: 0.75, arms: 0, glow: 1.4, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
+const INSIDE = { x: 0, y: -0.08, pitch: 0.66, roll: 0.24, dist: 2.7, lift: 0, pull: 0.55, sink: 1, trail: 0.4, arms: 0.6, glow: 0.05, flash: 0, dim: 1.1, dust: 0.6, cloud: 0, twist: 2 };
 const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, roll: 0, dist: 2.3, lift: 0, pull: 0.5, sink: 1, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.75, dust: 0.35, cloud: 0, twist: 1.5 };
 
 // The flight: where the camera is at which point of the journey
-const FLIGHT = [[0.04, REST], [0.22, SKIM], [0.34, RIM], [0.45, FUNNEL], [0.6, LIGHT]];
+const FLIGHT = [[0.03, REST], [0.2, SKIM], [0.36, RIM], [0.56, LIGHT]];
 const ENTER = FLIGHT[FLIGHT.length - 1][0]; // behind the flash, the scene changes here
 
 // A smooth curve through the stops: it never pauses at one or swings past it
@@ -56,13 +55,13 @@ export function journeyShot(p, portrait) {
   if (p < ENTER) {
     const tall = { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1, dim: 1.3 };
     const shot = along(portrait ? [[FLIGHT[0][0], tall], ...FLIGHT.slice(1)] : FLIGHT, p);
-    shot.flash = clamp((p - 0.48) / (ENTER - 0.48 - 0.005)) ** 1.7;
+    shot.flash = clamp((p - 0.44) / (ENTER - 0.44 - 0.005)) ** 1.5;
     return shot;
   }
   const t = ramp(ENTER, 1, p);
   return {
     ...INSIDE,
-    dist: lerp(3.0, 1.7, t),
+    dist: lerp(2.9, 1.9, t),
     glow: lerp(0.05, 0.9, ramp(0.86, 0.96, p)),
     flash: (1 - clamp((p - ENTER - 0.005) / 0.13)) ** 1.4,
   };
@@ -73,9 +72,9 @@ export function journeyShot(p, portrait) {
  * scroll, the flight stays a flight and the light takes its time.
  */
 export function follow(shown, p, dt) {
-  const slow = ramp(0.44, 0.48, shown) * (1 - ramp(0.7, 0.75, shown));
-  const leaving = 1 + 0.4 * ramp(0.95, 1, p); // the next section is already arriving
-  const step = lerp(0.3, 0.085, slow) * leaving * dt;
+  const slow = ramp(0.4, 0.44, shown) * (1 - ramp(0.66, 0.72, shown));
+  const leaving = 1 + 0.4 * ramp(0.95, 1, p) * (1 - slow); // the next section is already arriving
+  const step = lerp(0.36, 0.13, slow) * leaving * dt;
   return shown + clamp(p - shown, -step, step);
 }
 

@@ -122,7 +122,7 @@ export default function Cosmos({ settings }) {
       if (!visible) return; // covered by paper, nothing to draw
 
       const { speed, pull, trail } = settingsRef.current;
-      let rush = inJourney ? 1 + 5 * ramp(0.04, 0.5, p) : 1;
+      let rush = inJourney ? 1 + 5 * ramp(0.03, 0.45, p) : 1;
       const entering = intro < INTRO.end;
       if (entering) rush += 9 * (1 - ramp(0.3, 2.4, intro));
       flow = (flow + dt * 0.011 * speed * rush) % 1;
@@ -147,7 +147,7 @@ export default function Cosmos({ settings }) {
       hole.y = cy;
 
       // The headline goes in at the start and comes back out at the end
-      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : clamp(p / 0.17);
+      const eaten = inDeep ? 1 : inLoop ? 1 - ramp(0.45, 0.97, q) : clamp(p / 0.24);
       title.style.visibility = eaten < 1 ? "visible" : "hidden";
       if (eaten < 1) {
         const reach = Math.hypot(w, h) * 0.6;
@@ -161,19 +161,23 @@ export default function Cosmos({ settings }) {
         });
       }
 
-      const falling = !inDeep && !inLoop && p > 0.6 && p < 0.96;
+      const falling = !inDeep && !inLoop && p > 0.56 && p < 0.96;
       const size = Math.hypot(w, h) * 0.62;
       debris.forEach((el, i) => {
-        const start = 0.66 + (i / debris.length) * 0.14;
-        const t = clamp((p - start) / 0.16);
+        const start = 0.61 + (i / debris.length) * 0.16;
+        const t = clamp((p - start) / 0.19);
         const on = falling && t > 0 && t < 1;
         el.style.visibility = on ? "visible" : "hidden";
         if (!on) return;
         const a = i * 2.4 + t * 3.6;
         const r = size * Math.pow(1 - t, 1.15);
         const s = Math.pow(1 - t, 0.9) * (portrait ? 1.05 : 1.7);
+        // Circling in the plane of the disc, as the camera sees it
+        const across = Math.cos(a) * r;
+        const along = Math.sin(a) * r * Math.sin(shot.pitch);
+        const [c, d] = [Math.cos(shot.roll), Math.sin(shot.roll)];
         el.style.transform =
-          `translate(-50%, -50%) translate(${cx + Math.cos(a) * r}px, ${cy + Math.sin(a) * r}px)` +
+          `translate(-50%, -50%) translate(${cx + across * c + along * d}px, ${cy + along * c - across * d}px)` +
           ` rotateX(${Math.sin(a * 1.3) * 48}deg) rotateY(${Math.cos(a) * 52}deg)` +
           ` rotateZ(${(t * 150 - 30) * (i % 2 ? 1 : -1)}deg) scale(${s})`;
         el.style.opacity = ramp(0, 0.08, t) * (1 - ramp(0.9, 1, t));

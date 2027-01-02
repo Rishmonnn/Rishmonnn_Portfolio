@@ -1,26 +1,30 @@
 import { useEffect, useRef } from "react";
 import { clamp, hole, ramp, swallow } from "../cosmos/director";
 
-/* Scrolls to where a card is pinned with nothing falling yet */
+/*
+ * Posters that fill the screen, one behind the other. Scrolling makes the one
+ * in front fall into the middle of the next one's artwork. The last has nothing
+ * behind it but the real hole, so that is where it goes.
+ *
+ * Give the returned ref to the list. Pass anything that changes the posters.
+ */
+const HOLD = 0.3; // how much of a poster's turn it stays put
+
+// How far you scroll per poster: --step in index.css
+const stepOf = (stack) => (stack.offsetHeight - window.innerHeight) / stack.querySelectorAll(".slot").length;
+
+/* Scrolls to where a poster fills the screen with nothing falling yet */
 export function scrollToCard(slot) {
-  const stack = slot.parentElement;
-  const slots = [...stack.children];
-  const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
-  const above = slots.slice(0, slots.indexOf(slot)).reduce((sum, el) => sum + el.offsetHeight + gap, 0);
-  const pinned = parseFloat(getComputedStyle(slot).top);
+  const stack = slot.closest(".stack");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const from = still ? slot : stack;
+  const turn = still ? 0 : [...stack.querySelectorAll(".slot")].indexOf(slot) * stepOf(stack);
   window.scrollTo({
-    top: stack.getBoundingClientRect().top + window.scrollY + above - pinned,
+    top: from.getBoundingClientRect().top + window.scrollY + turn + 1,
     behavior: "instant",
   });
 }
 
-/*
- * Cards pin one after the other. As the next one comes up, the one on screen
- * falls into the middle of its artwork. The last card has nothing after it,
- * so it falls off the page into the real hole behind.
- *
- * Give the returned ref to the list. Pass anything that changes the cards.
- */
 export default function useSwallowStack(key) {
   const ref = useRef(null);
 
@@ -28,8 +32,7 @@ export default function useSwallowStack(key) {
     const stack = ref.current;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const sheet = stack.closest(".sheet");
-    const slots = [...stack.children].map((el) => ({
+    const slots = [...stack.querySelectorAll(".slot")].map((el) => ({
       el,
       card: el.firstElementChild,
       art: el.querySelector(".card-art"),
@@ -39,18 +42,6 @@ export default function useSwallowStack(key) {
     let raf = 0;
     let last = 0;
     let before = 0; // where the page was scrolled to
-
-    function goal(i, vh) {
-      const next = slots[i + 1];
-      if (next) {
-        // 0 while the next card is still low on the screen, 1 as it pins
-        const top = next.el.getBoundingClientRect().top;
-        const pinned = parseFloat(getComputedStyle(next.el).top);
-        return clamp((vh * 0.84 - top) / (vh * 0.84 - pinned - vh * 0.08));
-      }
-      const edge = sheet.getBoundingClientRect().bottom;
-      return clamp((vh * 0.86 - edge) / (vh * 0.5));
-    }
 
     function sink(i) {
       const next = slots[i + 1];
@@ -63,38 +54,46 @@ export default function useSwallowStack(key) {
       raf = requestAnimationFrame(frame);
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      const vh = window.innerHeight;
-      // After a jump the cards are simply there or gone, nothing falls
-      const jumped = !dt || Math.abs(window.scrollY - before) > vh;
+      // After a jump the posters are simply there or gone, nothing falls
+      const jumped = !dt || Math.abs(window.scrollY - before) > window.innerHeight;
       before = window.scrollY;
       const ease = 1 - Math.pow(0.0008, dt);
+      const turn = -stack.getBoundingClientRect().top / stepOf(stack);
       slots.forEach((slot, i) => {
-        const to = goal(i, vh);
+        const to = clamp((turn - i - HOLD) / (1 - HOLD));
         if (slot.t === null || jumped) slot.t = to;
         else slot.t += (to - slot.t) * ease;
         if (Math.abs(to - slot.t) < 0.0008) slot.t = to;
-        const { t, card } = slot;
-
+      });
+      const front = slots.findIndex(({ t }) => t < 1);
+      slots.forEach((slot, i) => {
+        const { t, card, drawing } = slot;
         const on = t > 0 && t < 1;
         card.style.willChange = on ? "transform" : "";
         card.style.pointerEvents = t > 0.25 ? "none" : "";
-        const below = slots[i + 1]?.drawing;
-        if (below) below.dataset.fall = on ? t.toFixed(3) : "0";
-        if (slot.drawing) slot.drawing.dataset.gone = t < 1 ? "" : "yes";
+        if (drawing) {
+          // Only draw what you can see: the one in front, and the next as it falls
+          const seen = i === front || (front >= 0 && i === front + 1 && slots[front].t > 0);
+          drawing.dataset.gone = seen ? "" : "yes";
+          const above = slots[i - 1]?.t ?? 0;
+          drawing.dataset.fall = above > 0 && above < 1 ? above.toFixed(3) : "0";
+        }
         if (!on) {
           card.style.transform = "";
+          card.style.borderRadius = "";
           card.style.opacity = t < 1 ? "" : 0;
           return;
         }
-        const b = slot.el.getBoundingClientRect(); // the slot never moves with the card
-        const to2 = sink(i);
+        const b = slot.el.getBoundingClientRect(); // the slot never moves with the poster
+        const into = sink(i);
         // It resists, tips over, then goes all at once
         const pulled = Math.pow(t, 1.5);
         const tip = Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5);
+        card.style.borderRadius = `${ramp(0, 0.12, t) * 40}px`;
         swallow(
           card,
-          b.left + b.width / 2 - to2.x,
-          b.top + b.height / 2 - to2.y,
+          b.left + b.width / 2 - into.x,
+          b.top + b.height / 2 - into.y,
           pulled,
           i % 2 ? -3.4 : 3.4,
           `rotateX(${tip * 38}deg) rotateY(${tip * (i % 2 ? 30 : -30)}deg)`,
@@ -103,10 +102,11 @@ export default function useSwallowStack(key) {
       });
     }
 
-    // Tabbing back to a swallowed card brings it out again
+    // Tabbing to a poster that isn't in front brings it there
     function onFocus(e) {
       const i = slots.findIndex(({ el }) => el.contains(e.target));
-      if (i < 0 || slots[i].t < 0.1) return;
+      const front = slots.findIndex(({ t }) => t < 1);
+      if (i < 0 || (i === front && slots[i].t < 0.1)) return;
       scrollToCard(slots[i].el);
     }
     stack.addEventListener("focusin", onFocus);

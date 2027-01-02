@@ -30,15 +30,14 @@ export default function About() {
 
   return (
     <section id="about" className="sheet about">
-      <div className="wrap">
+      <div className="wrap about-grid">
         <h2 className="unseen">About</h2>
+        <div className="about-words">
         <p className="statement" ref={ref}>
           {STATEMENT.split(" ").map((word, i) => (
             <span key={i}>{word} </span>
           ))}
         </p>
-        <div className="about-grid">
-          <OperatorId />
           <div className="bio">
             {bio.map((text) => (
               <p key={text}>{text}</p>
@@ -48,6 +47,7 @@ export default function About() {
             </p>
           </div>
         </div>
+        <OperatorId />
       </div>
     </section>
   );

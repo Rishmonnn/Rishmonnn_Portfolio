@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   motion,
   useMotionValue,
@@ -6,7 +6,7 @@ import {
   useTransform,
   useReducedMotion,
 } from "motion/react";
-import useReveal from "../hooks/useReveal";
+import usePendulum from "../hooks/usePendulum";
 import { channels } from "../data/site";
 import profileImg from "../assets/profile.jpg";
 
@@ -29,10 +29,10 @@ function Sheen({ position }) {
 }
 
 export default function OperatorId() {
-  const revealRef = useReveal(); // fade-up on scroll, same as before
+  const hangRef = useRef(null); // the strap and the card, see usePendulum
   const sceneRef = useRef(null); // used to measure the card for the tilt
   const reduce = useReducedMotion();
-  const [flipped, setFlipped] = useState(false);
+  const [flipped, setFlipped] = useState(true); // the back first, the photo is for whoever turns it over
 
   /* Cursor position inside the card, from -0.5 (left/top) to 0.5 (right/bottom) */
   const px = useMotionValue(0);
@@ -63,20 +63,26 @@ export default function OperatorId() {
     py.set(0);
   }
 
-  // Clicking the card body flips it, but clicks on links/buttons do their own job
-  function handleSceneClick(event) {
-    if (event.target.closest("a, button")) return;
-    setFlipped((f) => !f);
+  // A tap on the card flips it, a pull swings it
+  const flip = useCallback(() => setFlipped((f) => !f), []);
+  usePendulum(hangRef, flip);
+
+  // The button is on both sides: keep the keyboard on the one you can see
+  function turn(event) {
+    flip();
+    const both = [...hangRef.current.querySelectorAll(".id-flip-btn")];
+    both.find((b) => b !== event.currentTarget).focus({ preventScroll: true });
   }
 
   return (
-    <div className="id-reveal reveal" ref={revealRef}>
+    <div className="id-hang">
+      <div className="id-swing" ref={hangRef}>
+      <div className="id-strap" aria-hidden="true" />
       <div
         className="id-scene"
         ref={sceneRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={resetTilt}
-        onClick={handleSceneClick}
       >
         <motion.div
           className="id-tilt"
@@ -99,7 +105,7 @@ export default function OperatorId() {
               <button
                 type="button"
                 className="id-flip-btn"
-                onClick={() => setFlipped(true)}
+                onClick={turn}
                 tabIndex={flipped ? -1 : 0}
                 aria-label="Flip the card to see contact channels"
               >
@@ -162,7 +168,7 @@ export default function OperatorId() {
               <button
                 type="button"
                 className="id-flip-btn"
-                onClick={() => setFlipped(false)}
+                onClick={turn}
                 tabIndex={flipped ? 0 : -1}
                 aria-label="Flip the card back to the front"
               >
@@ -200,6 +206,7 @@ export default function OperatorId() {
             </div>
           </motion.div>
         </motion.div>
+      </div>
       </div>
     </div>
   );

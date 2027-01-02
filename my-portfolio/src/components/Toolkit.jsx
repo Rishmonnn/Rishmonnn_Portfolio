@@ -9,7 +9,8 @@ export default function Toolkit() {
 
   return (
     <div className="wrap toolkit">
-      <h2 className="giant">Toolkit</h2>
+      {/* The one you see is in Cosmos.jsx, so the streams can pass in front of it */}
+      <h2 className="unseen">Toolkit</h2>
       <ul className="orbit" data-held={active ? skills.indexOf(active) : undefined}>
         {skills.map((skill) => (
           <li key={skill.name} data-skill={skill.ring}>

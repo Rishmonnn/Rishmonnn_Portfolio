@@ -23,7 +23,7 @@ export default function Artwork({ kind, still = false }) {
       // offset sizes ignore the tilt and shrink of a falling card
       const [w, h] = [canvas.offsetWidth, canvas.offsetHeight];
       if (!w || !h) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, w > 800 ? 1.5 : 2);
       const [pw, ph] = [Math.round(w * dpr), Math.round(h * dpr)];
       if (canvas.width !== pw || canvas.height !== ph) {
         canvas.width = pw;

@@ -6,6 +6,7 @@ import {
   INTRO,
   RINGS,
   TRIP,
+  ZOOM,
   clamp,
   corePoint,
   deepShot,
@@ -20,7 +21,7 @@ import {
   swallow,
 } from "../cosmos/director";
 import { advance, createPortal, trip, tripPoint } from "../cosmos/trip";
-import { JOURNEY_VH, SPIN } from "../config";
+import { HOLD_VH, JOURNEY_VH, SPIN } from "../config";
 import Profile from "./Profile";
 
 const HEADLINE = [
@@ -28,8 +29,6 @@ const HEADLINE = [
   ["hardware", "and", "the", "software"],
   ["that", "makes", "it", "think."],
 ];
-
-const ZOOM = 1.5;
 
 // Which eighth of the circle each skill sits in, in the order of
 // data/skills.js. Of all the orders, this one leaves the most room between
@@ -66,6 +65,7 @@ export default function Cosmos() {
     const letters = [...loop.querySelectorAll("[data-letter]")];
     const orbit = deep.querySelector(".orbit");
     const skills = [...orbit.querySelectorAll("[data-skill]")];
+    const behind = stage.querySelector(".deep-title");
     const figure = profile.querySelector(".profile-photo");
     const ring = createRing(...profile.querySelectorAll("[data-ring]"), window.innerWidth < 768 ? 220 : 560);
 
@@ -108,9 +108,11 @@ export default function Cosmos() {
       sheets.style.transform = "";
       const top = (el) => el.getBoundingClientRect().top + window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
+      const stack = document.querySelector(".stack").getBoundingClientRect();
       marks = {
-        journey: Math.max(journey.offsetHeight - h, 1),
-        deepTop: top(deep) - h,
+        journey: Math.max(journey.offsetHeight - h * (1 + HOLD_VH), 1),
+        // The last poster already falls into this hole
+        deepTop: Math.min(top(deep) - h, stack.bottom + window.scrollY - h * 1.8),
         deepEnd: top(deep) + deep.offsetHeight,
         loopTop: loop.offsetHeight ? top(loop) : Infinity,
         loopEnd: max,
@@ -137,7 +139,7 @@ export default function Cosmos() {
       const q = inLoopRange() ? clamp((y - marks.loopTop) / (marks.loopEnd - marks.loopTop)) : 0;
       const inLoop = y > marks.loopTop - h;
       const inDeep = y > marks.deepTop && y < marks.deepEnd;
-      const inJourney = y < marks.journey + h;
+      const inJourney = y < marks.journey + h * (1 + HOLD_VH);
       const inView = inJourney || inDeep || inLoop;
       const visible = inView || trip.phase;
       stage.style.visibility = visible ? "visible" : "hidden";
@@ -166,11 +168,12 @@ export default function Cosmos() {
       if (inDeep) {
         field = orbit.getBoundingClientRect();
         // Above the middle: the near side of the disc takes more room than the far side
-        const middle = field.top + field.height * (portrait ? 0.42 : 0.34);
+        const middle = field.top + field.height * (portrait ? 0.42 : 0.4);
         arriving = ramp(1.2, 0.72, middle / h);
         const spot = { x: ((field.left + field.width / 2) / w) * 2 - 1, y: 1 - (2 * middle) / h };
         shot = deepShot(arriving, spot, portrait);
       } else shot = journeyShot(inLoop ? 0 : p, portrait);
+      shot.zoom ??= ZOOM;
       if (entering) shot = introShot(shot, intro);
       shot.x += mouse.x * 0.02;
       shot.y -= mouse.y * 0.02;
@@ -182,20 +185,21 @@ export default function Cosmos() {
         const t = inView && !arrived ? ramp(0, 1, trip.k) : 1;
         shot = Object.fromEntries(Object.keys(fly).map((key) => [key, lerp(shot[key], fly[key], t)]));
       }
-      const core = corePoint(shot, ZOOM, w / h);
+      const { zoom } = shot;
+      const core = corePoint(shot, zoom, w / h);
 
       // Holding a skill lights up the stream it rides on
       const held = inDeep && orbit.dataset.held !== undefined ? Number(orbit.dataset.held) : -1;
-      // On a short phone the height is what runs out
-      const room = field && (portrait ? Math.min(field.width, field.height * 0.9) : field.width);
-      const reach = field ? (room * (portrait ? 0.42 : 0.33) * shot.dist * 2) / (ZOOM * h) : 1;
+      // On a short screen the height is what runs out
+      const room = field && Math.min(field.width, field.height * (portrait ? 0.9 : 1.75));
+      const reach = field ? (room * (portrait ? 0.42 : 0.36) * shot.dist * 2) / (zoom * h) : 1;
       if (held >= 0) {
         const r = reach * RINGS[skills[held].dataset.skill];
         band[0] += (r - band[0]) * (band[2] < 0.05 ? 1 : Math.min(1, dt * 9));
         band[1] = round + SEATS[held] * (Math.PI / 4);
       }
       band[2] += ((held >= 0 ? 1 : 0) - band[2]) * Math.min(1, dt * 6);
-      if (!arrived || trip.phase) engine?.draw({ ...shot, ...core, flow, rot, band, zoom: ZOOM });
+      if (!arrived || trip.phase) engine?.draw({ ...shot, ...core, flow, rot, band });
 
       const cx = ((core.coreX + 1) / 2) * w;
       const cy = ((1 - core.coreY) / 2) * h;
@@ -213,7 +217,7 @@ export default function Cosmos() {
         round += dt * 0.075 * SPIN * pace;
         skills.forEach((el, i) => {
           const r = reach * RINGS[el.dataset.skill];
-          const at = onDisc({ ...shot, x: core.x, y: core.y }, ZOOM, w / h, r, round + SEATS[i] * (Math.PI / 4));
+          const at = onDisc({ ...shot, x: core.x, y: core.y }, zoom, w / h, r, round + SEATS[i] * (Math.PI / 4));
           const sx = ((at.x + 1) / 2) * w - field.left;
           const sy = ((1 - at.y) / 2) * h - field.top;
           const size = clamp(at.size, 0.72, 1.4);
@@ -221,6 +225,13 @@ export default function Cosmos() {
           el.style.opacity = ramp(0.35, 1, arriving) * clamp(at.size * 1.15 - 0.3, 0.8, 1);
           el.style.zIndex = Math.round(at.size * 100);
         });
+      }
+
+      // The giant title sits around the hole, behind everything that turns
+      behind.style.visibility = inDeep && arriving > 0 && !trip.phase ? "visible" : "hidden";
+      if (inDeep) {
+        behind.style.opacity = ramp(0.2, 1, arriving);
+        behind.style.transform = `translate(-50%, -50%) translate(${w / 2}px, ${cy}px)`;
       }
 
       // You fly through the headline on the way in: it doubles in size every
@@ -377,6 +388,9 @@ export default function Cosmos() {
   return (
     <div className="cosmos" ref={stageRef}>
       <canvas ref={canvasRef} aria-hidden="true" />
+      <p className="deep-title" aria-hidden="true">
+        Toolkit
+      </p>
 
       <div className="hero-title">
         <h1 aria-label="Richmond Ajias builds hardware and the software that makes it think.">

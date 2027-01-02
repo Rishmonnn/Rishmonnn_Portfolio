@@ -46,8 +46,7 @@
 .sheet.contact,
 .sheet.footer,
 #loop,
-.project .bright,
-.slot:nth-child(even) .card {
+.project .bright {
   --bg: var(--indigo);
   --fg: #fff;
   --soft: #ece6ff;
@@ -136,7 +135,7 @@ dd {
   --from: #fff;
   --to: #cbb9ff; /* black on indigo is too dark to read as it fades */
 }
-.work .giant,
+.work-head .giant,
 .log-wrap .giant {
   position: sticky;
   top: 4.6rem;
@@ -465,15 +464,21 @@ main {
 
 /* ================= ABOUT ================= */
 .about {
-  padding: 7rem 0 4rem;
+  overflow: clip; /* the strap comes from above the edge */
+  padding: 7rem 0 5rem;
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
 }
 .statement {
-  margin: 0 0 clamp(4rem, 9vw, 8rem);
-  max-width: 19ch;
-  font-size: clamp(2.3rem, 6.6vw, 6.4rem);
+  margin: 0 0 clamp(2.5rem, 4.5vw, 4.5rem);
+  max-width: 15ch;
+  font-size: clamp(2.3rem, 5.3vw, 5.4rem);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
 }
 .statement span {
   opacity: 0.16;
@@ -481,12 +486,6 @@ main {
 }
 .statement span.on {
   opacity: 1;
-}
-.about-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: start;
 }
 .bio {
   display: grid;
@@ -510,20 +509,42 @@ main {
 }
 
 /* ================= ID CARD ================= */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s ease;
+.id-hang {
+  position: relative;
 }
-.reveal.visible {
-  opacity: 1;
-  transform: none;
+/* Turns around the top of the strap, above the edge of the page */
+.id-swing {
+  position: sticky;
+  top: -7rem;
+  margin-top: -11rem;
+  transform-origin: 50% 0;
+  touch-action: pan-y; /* a finger can still scroll the page from here */
+  user-select: none;
+  will-change: transform;
+}
+.id-strap {
+  position: relative;
+  width: 46px;
+  height: clamp(15rem, 44vh, 24rem);
+  margin-inline: auto;
+  background: linear-gradient(90deg, #4a1bd6, var(--indigo) 30% 70%, #4a1bd6);
+}
+.id-strap::after {
+  /* the clip that goes through the slot in the card */
+  content: "";
+  position: absolute;
+  bottom: -26px;
+  left: 50%;
+  z-index: 2;
+  width: 26px;
+  height: 46px;
+  border: 5px solid #b9a6ff;
+  border-radius: 9px;
+  transform: translateX(-50%);
 }
 .id-scene {
   perspective: 1400px;
-  cursor: pointer;
+  cursor: grab;
   -webkit-tap-highlight-color: transparent;
 }
 .id-tilt {
@@ -540,8 +561,9 @@ main {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding: 2.75rem 1.6rem 1.6rem;
+  padding: 3.4rem 1.6rem 1.6rem;
   border-radius: 22px;
+  box-shadow: 0 26px 60px rgba(45, 20, 130, 0.32);
   background: linear-gradient(150deg, #24127a, var(--onyx) 60%);
   color: #fff;
   font-family: var(--mono);
@@ -695,17 +717,25 @@ main {
   opacity: 1;
 }
 
-/* ================= WORK ================= */
+/* ================= WORK =================
+   A white page with the title, then posters that fill the screen */
 .work {
-  padding: 6.4rem 0 9rem;
-  border-radius: 0 0 var(--round) var(--round);
+  position: relative;
+  z-index: 1; /* the last poster falls in front of Experience */
+  pointer-events: none;
 }
-.work .wrap {
+.work-head {
+  padding: 6.4rem 0 34vh; /* the first poster slides over the title */
+}
+.work-head .wrap {
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 .filters {
-  order: -1; /* above the title, out of the way of the cards */
+  position: relative;
+  z-index: 1; /* the title's line box reaches over them */
+  order: -1; /* above the title, out of the way of the posters */
   align-self: flex-end;
   display: flex;
   gap: 1.5rem;
@@ -721,34 +751,46 @@ main {
   color: var(--fg);
 }
 .stack {
-  position: relative; /* in front of the title */
-  display: grid;
-  gap: 26vh; /* room to read a card before the next one comes up */
+  --step: 62vh; /* how far you scroll per poster */
+  position: relative;
+  height: calc(100vh + var(--count) * var(--step));
+  margin-top: -26vh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
 }
 .slot {
-  position: sticky;
-  top: 5rem;
-  z-index: var(--over); /* earlier cards on top, so you see them fall in */
+  position: absolute;
+  inset: 0;
+  z-index: var(--over); /* earlier ones in front, so you see them fall in */
 }
 .card {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  min-height: min(68vh, 620px);
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border-radius: 24px;
-  position: relative;
   background: var(--bg);
   color: var(--fg);
-  box-shadow: 0 14px 50px rgba(45, 20, 130, 0.2);
+  pointer-events: auto;
 }
-.card-art {
-  position: relative;
-  min-height: 240px;
-  overflow: hidden;
-  background: var(--indigo);
+.slot:nth-child(odd) .card {
+  --bg: var(--indigo);
+  --fg: #fff;
+  --soft: #ece6ff;
+  --accent: var(--white);
+  --line: rgba(255, 255, 255, 0.36);
 }
-.slot:nth-child(even) .card .card-art {
-  background: var(--onyx);
+.slot:nth-child(even) .card {
+  --bg: var(--onyx);
+  --soft: #c9c2ec;
+  --line: rgba(160, 135, 255, 0.34);
+}
+.card-art,
+.card h3,
+.card-body {
+  position: absolute;
 }
 .artwork {
   position: absolute;
@@ -756,55 +798,119 @@ main {
   width: 100%;
   height: 100%;
 }
+/* Anton is a little under half as wide as it is tall, so this fits any title */
+.card h3 {
+  --size: min(15.5vw, 39vh, 190vw / var(--whole));
+  font: 400 var(--size) / 1.02 var(--display);
+  text-transform: uppercase;
+  pointer-events: none;
+}
 .card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: clamp(1.5rem, 3vw, 2.75rem);
+  display: grid;
+  gap: 0.9rem;
+  width: min(26rem, 100% - var(--gutter) * 2);
+}
+.card-body > p:first-child {
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
 }
 .card-meta {
-  display: flex;
-  justify-content: space-between;
   color: var(--soft);
 }
-.card h3 {
-  margin-top: auto;
-  font-size: clamp(2.2rem, 4.6vw, 4.2rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.05em;
+/* One: the title along the bottom, the drawing over it */
+.low .card-art {
+  inset: 0 0 31vh 26vw;
+  mask-image: linear-gradient(90deg, transparent, #000 30%);
 }
-.card-body > p:not([class]) {
-  max-width: 44ch;
+.low h3 {
+  bottom: 1.4rem;
+  left: var(--gutter);
+  white-space: nowrap;
 }
-.card ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  color: var(--soft);
+.low .card-body {
+  top: 7rem;
+  left: var(--gutter);
+}
+/* Two: a tall title down the left, the drawing filling the right */
+.left .card-art {
+  inset: 0 0 0 36vw;
+  mask-image: linear-gradient(90deg, transparent, #000 35%);
+}
+.left h3,
+.right h3,
+.split h3 {
+  --size: min(21vw, 33vh, 100vw / var(--long));
+}
+.left h3 span,
+.right h3 span {
+  display: block;
+}
+.left h3 {
+  top: 6rem;
+  left: var(--gutter);
+}
+.left .card-body {
+  bottom: 1.8rem;
+  left: var(--gutter);
+}
+/* Three: the drawing in the middle, the title in opposite corners */
+.split .card-art {
+  inset: 0 14vw;
+  mask-image: linear-gradient(90deg, transparent 20%, #000 36% 78%, transparent);
+}
+.split h3 {
+  --size: min(21vw, 37vh, 105vw / var(--long));
+  inset: 5.6rem var(--gutter) 1.4rem;
+}
+.split h3 span:last-child:not(:first-child) {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.split .card-body {
+  bottom: 1.8rem;
+  left: var(--gutter);
+}
+/* Four: the other way round from two */
+.right .card-art {
+  inset: 0 34vw 0 0;
+  mask-image: linear-gradient(270deg, transparent, #000 35%);
+}
+.right h3 {
+  right: var(--gutter);
+  bottom: 1.4rem;
+  text-align: right;
+}
+.right .card-body {
+  top: 7rem;
+  right: var(--gutter);
 }
 .card-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.5rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
+  gap: 0 1.3rem;
   font-weight: 500;
 }
 .card-links a {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 46px;
 }
 .card-links .card-open {
   position: static;
-  flex: 1 0 auto;
+  padding: 0 1.4rem;
+  border-radius: 99px;
+  background: var(--fg);
+  color: var(--bg);
+  text-decoration: none;
 }
 .card-open::after {
   content: "";
   position: absolute;
-  inset: 0; /* the whole card opens it */
+  inset: 0; /* the whole poster opens it */
 }
 .card-links a:not(.card-open) {
   z-index: 1;
@@ -819,6 +925,8 @@ a:hover {
 
 /* ================= EXPERIENCE (the cosmos shows through) ================= */
 .deep {
+  position: relative;
+  margin-top: -48vh; /* arrives while the last poster is still falling */
   padding: 6.4rem 0 4rem;
 }
 .log-wrap {
@@ -870,17 +978,14 @@ a:hover {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-height: max(100vh, 36rem);
-  padding: 6rem 0 4rem;
+  padding: 6rem 0 1.5rem;
 }
 .orbit {
   isolation: isolate;
   position: absolute;
-  top: 5rem;
-  right: 0;
-  bottom: 1rem;
-  width: 68%;
+  inset: 4.5rem 0 7.5rem;
 }
 .orbit li {
   position: absolute;
@@ -905,10 +1010,26 @@ a:hover {
 .orbit button.on {
   color: var(--lilac);
 }
+/* In the cosmos, not the page: the streams shine through it and the hole eats
+   the middle of it */
+.deep-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  color: var(--indigo);
+  font: 400 min(29.5vw, 74vh) / 1.1 var(--display);
+  text-transform: uppercase;
+  mask-image: radial-gradient(ellipse 0.5em 0.27em, transparent 35%, #000);
+  mix-blend-mode: lighten;
+}
 .readout {
   position: relative;
-  max-width: 24rem;
-  min-height: 8.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 40rem;
+  min-height: 6rem;
   pointer-events: none;
 }
 .readout h3 {
@@ -1257,9 +1378,47 @@ a:hover {
     padding-bottom: 2rem;
   }
   .orbit {
-    top: 10.5rem;
-    bottom: 9rem;
-    width: 100%;
+    inset: 6rem 0 9rem;
+  }
+  /* Posters on a tall screen: words in one half, the drawing in the other */
+  .card h3,
+  .left h3,
+  .right h3,
+  .split h3 {
+    --size: min(25vw, 15vh, 175vw / var(--long));
+    inset: auto var(--gutter) auto;
+    text-align: left;
+    white-space: normal;
+  }
+  .card h3 span,
+  .split h3 span:last-child:not(:first-child) {
+    position: static;
+    display: block;
+  }
+  .low .card-body,
+  .left .card-body,
+  .right .card-body,
+  .split .card-body {
+    inset: auto auto 1.4rem var(--gutter);
+    width: min(26rem, 100% - var(--gutter) * 2);
+  }
+  .low h3,
+  .split h3 {
+    bottom: 14.6rem;
+  }
+  .left h3,
+  .right h3 {
+    top: 5rem;
+  }
+  .low .card-art,
+  .split .card-art {
+    inset: 0 0 calc(14.6rem + min(50vw, 30vh));
+    mask-image: none;
+  }
+  .left .card-art,
+  .right .card-art {
+    inset: calc(5rem + min(52vw, 31vh)) 0 13.6rem;
+    mask-image: linear-gradient(transparent, #000 15% 85%, transparent);
   }
   .profile-photo {
     right: -6vw;
@@ -1284,6 +1443,18 @@ a:hover {
   .about-grid,
   .contact-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .id-hang {
+    order: -1; /* hangs from the top edge, the words come under it */
+    justify-self: center;
+    width: min(100%, 27rem);
+  }
+  .id-strap {
+    height: 13rem;
+  }
+  .id-swing {
+    position: relative;
+    top: 0;
   }
   .log {
     width: 100%;
@@ -1339,21 +1510,6 @@ a:hover {
   .about {
     padding: 6rem 0 2rem;
   }
-  .card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .slot {
-    top: 4.25rem;
-  }
-  /* Stacked one above the other, so every card is indigo over onyx */
-  .slot:nth-child(even) .card {
-    --bg: var(--onyx);
-    --soft: #c9c2ec;
-    --line: rgba(160, 135, 255, 0.34);
-  }
-  .slot:nth-child(even) .card .card-art {
-    background: var(--indigo);
-  }
   .id-main-content {
     gap: 1rem;
   }
@@ -1377,10 +1533,19 @@ a:hover {
   #loop {
     display: none;
   }
-  .slot {
-    z-index: auto;
+  .stack,
+  .stage {
+    height: auto;
+    position: relative;
   }
-  .reveal,
+  .slot {
+    position: relative;
+    inset: auto;
+    height: 100vh;
+  }
+  .deep {
+    margin-top: 0;
+  }
   .statement span {
     opacity: 1;
     transform: none;

@@ -8,13 +8,13 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import Loop from "./components/Loop";
 import useTravel from "./hooks/useTravel";
-import { JOURNEY_VH, LOOP_VH } from "./config";
+import { HOLD_VH, JOURNEY_VH, LOOP_VH } from "./config";
 
 export default function App() {
   const { project, filter, setFilter, close } = useTravel();
 
   return (
-    <div style={{ "--journey": JOURNEY_VH, "--loop": LOOP_VH }}>
+    <div style={{ "--journey": JOURNEY_VH + HOLD_VH, "--loop": LOOP_VH }}>
       {/* Out of reach while a project covers it */}
       <div className="site" inert={Boolean(project)}>
         <Navbar />

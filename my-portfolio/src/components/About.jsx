@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import OperatorId from "./OperatorId";
+import { Fragment, useEffect, useRef } from "react";
 import site from "../data/site";
 
 const STATEMENT =
@@ -11,6 +10,8 @@ const bio = [
   "Whether I am breadboarding 7400-series logic gates, theorycrafting complex system mechanics and damage formulas, or pacing myself through a 10-week half-marathon training block, my approach remains the same: break the system down to its core components, optimize the variables, and build it back up to run flawlessly.",
 ];
 
+// The second half of the portrait page: the portrait stays where it is behind
+// this, while your name scrolls away and your bio comes up (see Cosmos.jsx)
 export default function About() {
   const ref = useRef(null);
 
@@ -29,25 +30,24 @@ export default function About() {
   }, []);
 
   return (
-    <section id="about" className="sheet about">
-      <div className="wrap about-grid">
-        <h2 className="unseen">About</h2>
-        <div className="about-words">
+    <section id="about" className="about">
+      <h2 className="unseen">About</h2>
+      <div className="about-words">
         <p className="statement" ref={ref}>
           {STATEMENT.split(" ").map((word, i) => (
-            <span key={i}>{word} </span>
+            <Fragment key={i}>
+              <span>{word}</span>{" "}
+            </Fragment>
           ))}
         </p>
-          <div className="bio">
-            {bio.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-            <p className="now">
-              <b>Currently</b> {site.currently}
-            </p>
-          </div>
+        <div className="bio">
+          {bio.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <p className="now">
+            <b>Currently</b> {site.currently}
+          </p>
         </div>
-        <OperatorId />
       </div>
     </section>
   );

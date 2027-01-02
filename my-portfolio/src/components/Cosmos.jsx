@@ -64,6 +64,7 @@ export default function Cosmos() {
     const portal = createPortal(document.querySelector(".portal"));
     const journey = document.getElementById("home");
     const deep = document.getElementById("experience");
+    const about = document.getElementById("about");
     const loop = document.getElementById("loop");
     const letters = [...loop.querySelectorAll("[data-letter]")];
     const orbit = deep.querySelector(".orbit");
@@ -91,7 +92,7 @@ export default function Cosmos() {
     let w = 1;
     let h = 1;
     let portrait = false;
-    let marks = { journey: 1, deepTop: 0, deepEnd: 0, loopTop: 0, loopEnd: 1 };
+    let marks = { journey: 1, about: 1, aboutEnd: 2, deepTop: 0, deepEnd: 0, loopTop: 0, loopEnd: 1 };
     let rest = [];
     let letterRest = [];
     let box = { x: 0, y: 0, width: 1, height: 1 }; // the portrait
@@ -123,6 +124,8 @@ export default function Cosmos() {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       marks = {
         journey: Math.max(journey.offsetHeight - h * (1 + HOLD_VH), 1),
+        about: top(about) - h, // your bio starts coming up over the portrait
+        aboutEnd: top(about) + about.offsetHeight,
         deepTop: top(deep) - h,
         deepEnd: top(deep) + deep.offsetHeight,
         loopTop: loop.offsetHeight ? top(loop) : Infinity,
@@ -151,7 +154,7 @@ export default function Cosmos() {
       const q = inLoopRange() ? clamp((y - marks.loopTop) / (marks.loopEnd - marks.loopTop)) : 0;
       const inLoop = y > marks.loopTop - h;
       const inDeep = y > marks.deepTop && y < marks.deepEnd;
-      const inJourney = y < marks.journey + h * (1 + HOLD_VH);
+      const inJourney = y < marks.aboutEnd;
       const inView = inJourney || inDeep || inLoop;
       const visible = inView || trip.phase;
       stage.style.visibility = visible ? "visible" : "hidden";
@@ -283,6 +286,11 @@ export default function Cosmos() {
         const [r, g] = [lerp(255, 126, ramp(0, 0.5, clearing)), lerp(255, 82, ramp(0, 0.5, clearing))];
         veil.style.background = `rgb(${r}, ${g}, 255)`;
         profile.style.setProperty("--in", ramp(ENTER, 0.86, p));
+        // The words scroll with the page, the portrait stays
+        const up = Math.max(0, window.scrollY - marks.about);
+        profile.style.setProperty("--up", `${-up}px`);
+        profile.style.setProperty("--read", ramp(0.1, 0.75, up / h));
+        profile.toggleAttribute("data-past", up > h);
         profile.style.setProperty("--mx", still ? 0 : mouse.x);
         profile.style.setProperty("--my", still ? 0 : mouse.y);
         // Until the mouse moves, the light comes from the upper left

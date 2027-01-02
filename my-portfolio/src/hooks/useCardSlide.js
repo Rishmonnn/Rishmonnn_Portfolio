@@ -124,9 +124,9 @@ export default function useCardSlide(key) {
     // Tabbing to a card brings it to the front
     function onFocus(e) {
       if (!e.target.matches(":focus-visible")) return;
-      const slot = e.target.closest(".slot");
-      const i = m.slots.indexOf(slot);
-      if (i >= 0 && Math.abs(m.rest[i] - at) > 0.02) scrollToCard(slot);
+      const { left, right } = e.target.getBoundingClientRect();
+      if (left >= 0 && right <= window.innerWidth) return; // you can see it already
+      scrollToCard(e.target.closest(".slot"));
     }
 
     const track = m.track;

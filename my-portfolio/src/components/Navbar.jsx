@@ -29,7 +29,13 @@ function useCurrent() {
     // A link straight to a section arrives before the section exists
     const { hash } = window.location;
     if (links.some(({ id }) => hash === `#${id}`)) {
-      document.querySelector(hash).scrollIntoView({ behavior: "instant" });
+      const land = () => document.querySelector(hash).scrollIntoView({ behavior: "instant" });
+      land();
+      // The fonts change how tall things are, so land again, unless you moved
+      const at = window.scrollY;
+      document.fonts?.ready.then(() => {
+        if (Math.abs(window.scrollY - at) < 2) land();
+      });
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

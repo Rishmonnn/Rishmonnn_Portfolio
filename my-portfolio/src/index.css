@@ -583,32 +583,73 @@ main {
   flex: none;
   width: min(74vw, 66rem);
 }
+/* One lit scene: the drawing glows out of the colour on the right, the words
+   rest on the calm side */
 .card {
+  --x: 0.7; /* where the middle of the drawing is */
+  --y: 0.5;
   position: relative;
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  display: flex;
   height: 100%;
   overflow: hidden;
-  border-radius: 24px;
-  background: var(--bg);
+  border-radius: 28px;
+  background: var(--scene);
   color: var(--fg);
-  box-shadow: 0 14px 50px rgba(11, 34, 120, 0.2);
+  box-shadow:
+    0 2px 6px rgba(5, 15, 56, 0.14),
+    0 26px 60px -18px rgba(11, 34, 120, 0.42);
   transform-origin: 0 100%;
 }
-.card-art {
-  position: relative;
-  overflow: hidden;
-  background: var(--indigo);
+/* Also behind the title on the project's own page */
+.card,
+.project-top {
+  --at: calc(var(--x, 0.5) * 100%) calc(var(--y, 0.5) * 100%);
 }
-.slot:nth-child(even) .card {
+.card.bright {
   --bg: var(--indigo);
-  --fg: #fff;
-  --soft: #e3ecff;
   --accent: var(--white);
-  --line: rgba(255, 255, 255, 0.36);
 }
-.slot:nth-child(even) .card-art {
-  background: var(--onyx);
+.bright {
+  --scene:
+    radial-gradient(70% 105% at var(--at), #8257ff, rgba(99, 49, 251, 0) 72%),
+    linear-gradient(100deg, #2a1bc4, var(--indigo) 62%, #3a2cf5);
+}
+.dark {
+  --scene:
+    radial-gradient(64% 105% at var(--at), #0d2f9e, rgba(5, 15, 56, 0) 74%),
+    linear-gradient(100deg, var(--onyx) 30%, #040d33);
+}
+/* The light under your mouse, and a fine edge that catches it */
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.card::before {
+  background: radial-gradient(22rem circle at var(--mx, 70%) var(--my, 40%), rgba(111, 188, 255, 0.34), transparent);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.card::after {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+@media (hover: hover) {
+  .card:hover::before {
+    opacity: 1;
+  }
+}
+.card-art {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(90deg, transparent 36%, #000 60%); /* clears the way for the words */
+}
+.card-art .artwork {
+  left: -12%; /* some to spare on both sides as it drifts */
+  width: 124%;
+  transform: translateX(calc(var(--drift, 0) * -9%));
 }
 .artwork {
   position: absolute;
@@ -621,23 +662,33 @@ main {
   flex-direction: column;
   justify-content: flex-end;
   gap: 1rem;
+  width: 42%;
   padding: var(--gutter);
+  padding-right: 0;
 }
 .card h3 {
-  font-size: clamp(2.2rem, 4.6vw, 4.2rem);
+  font-size: clamp(2.2rem, 4.7vw, 4.6rem);
   font-weight: 500;
-  line-height: 1;
+  line-height: 0.98;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
 .card-body p {
-  max-width: 34ch;
+  max-width: 30ch;
   font-size: 1.15rem;
 }
 .card-open {
   align-self: flex-start;
   padding-block: 0.6rem;
   font-weight: 500;
+}
+.card-open span {
+  display: inline-block;
+  margin-left: 0.4rem;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card:hover .card-open span {
+  transform: translate(0.2rem, -0.2rem);
 }
 .card-open::after {
   content: "";
@@ -988,9 +1039,14 @@ a:hover {
   height: 100vh;
   height: 100svh;
   padding-bottom: 1.5rem;
-  background: var(--bg);
+  background: var(--scene);
+}
+/* The light sits behind the drawing, which is above the title */
+.project-top {
+  --y: 0.34;
 }
 .project-art {
+  --y: 0.5;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -1197,12 +1253,23 @@ a:hover {
   .slot {
     width: min(84vw, 34rem);
   }
+  /* The drawing above, the words below */
   .card {
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    --x: 0.5;
+    --y: 0.33;
+    flex-direction: column;
+  }
+  .card-art {
+    --y: 0.5;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    mask-image: linear-gradient(#000 82%, transparent);
   }
   .card-body {
     gap: 0.7rem;
-    padding: 1.3rem;
+    width: 100%;
+    padding: 1.4rem;
   }
   .log {
     width: 100%;

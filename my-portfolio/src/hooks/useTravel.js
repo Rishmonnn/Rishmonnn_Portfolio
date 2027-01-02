@@ -21,14 +21,20 @@ function cardTrip(project) {
   const art = () => slotOf(project)?.querySelector(".card-art");
   return {
     spot() {
-      const b = art()?.getBoundingClientRect();
-      return b && { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+      const box = art();
+      if (!box) return undefined;
+      const b = box.getBoundingClientRect();
+      const style = getComputedStyle(box); // where the middle of the drawing is
+      const part = (name) => parseFloat(style.getPropertyValue(name)) || 0.5;
+      return { x: b.left + b.width * part("--x"), y: b.top + b.height * part("--y") };
     },
     fall(k) {
       const drawing = art()?.querySelector(".artwork");
       if (!drawing) return;
       if (k > 0) swallow(drawing, 0, 0, Math.min(1, k * 1.5), 3.4);
-      else drawing.removeAttribute("style");
+      else {
+        for (const name of ["transform", "opacity", "filter", "visibility"]) drawing.style.removeProperty(name);
+      }
     },
   };
 }

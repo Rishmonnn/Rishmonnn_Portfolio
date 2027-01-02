@@ -71,8 +71,11 @@ export default function useCardSlide(key) {
       const x = at * m.span;
       m.track.style.transform = `translate3d(${-x}px, 0, 0)`;
       for (const slot of m.slots) {
+        // The drawing moves a little slower than its card, so it looks deep
+        const off = (slot.offsetLeft - m.gutter - x) / slot.offsetWidth;
+        slot.style.setProperty("--drift", clamp(off, -1, 1.2).toFixed(4));
         // 0 in front, 1 or more still waiting on the right, below 0 on its way out
-        const d = clamp((slot.offsetLeft - m.gutter - x) / slot.offsetWidth, -1, 1);
+        const d = clamp(off, -1, 1);
         // The last ones have nowhere further to go, so they straighten too
         const lean = Math.max(d, 0) * (1 - Math.max(0, at - 0.85) / 0.15);
         slot.firstElementChild.style.transform =
@@ -159,7 +162,10 @@ export default function useCardSlide(key) {
       track.removeEventListener("dragstart", noGhost);
       track.removeEventListener("focusin", onFocus);
       track.style.transform = "";
-      for (const slot of m.slots) slot.firstElementChild.style.transform = "";
+      for (const slot of m.slots) {
+        slot.firstElementChild.style.transform = "";
+        slot.style.removeProperty("--drift");
+      }
     };
   }, [key]);
 

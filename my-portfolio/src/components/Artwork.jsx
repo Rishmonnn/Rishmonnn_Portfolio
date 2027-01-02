@@ -3,7 +3,8 @@ import scenes from "../art/scenes";
 
 /*
  * Draws one of the scenes in src/art/scenes.js. It only runs while it is on
- * screen.
+ * screen. --x and --y in the CSS say where its middle goes in the
+ * box around it, 0.5 is the centre.
  */
 export default function Artwork({ kind, still = false }) {
   const ref = useRef(null);
@@ -17,7 +18,18 @@ export default function Artwork({ kind, still = false }) {
     let time = 20;
     let last = 0;
     let raf = 0;
+    let [fx, fy] = [0.5, 0.5];
 
+    function place() {
+      const box = canvas.parentElement;
+      const style = getComputedStyle(box);
+      const part = (name) => parseFloat(style.getPropertyValue(name)) || 0.5;
+      // The canvas can be wider than its box, so there is some to spare as it drifts
+      fx = (box.clientWidth * part("--x") - canvas.offsetLeft) / canvas.offsetWidth || 0.5;
+      fy = part("--y");
+      canvas.style.transformOrigin = `${fx * 100}% ${fy * 100}%`;
+      paint();
+    }
     function paint() {
       // offset sizes ignore the tilt and shrink of a falling card
       const [w, h] = [canvas.offsetWidth, canvas.offsetHeight];
@@ -32,9 +44,10 @@ export default function Artwork({ kind, still = false }) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
       g.clearRect(0, 0, pw, ph);
-      g.setTransform(unit, 0, 0, unit, pw / 2, ph / 2);
+      g.setTransform(unit, 0, 0, unit, pw * fx, ph * fy);
       g.lineCap = "round";
-      draw(g, time, pw / 2 / unit, ph / 2 / unit);
+      // Far enough to reach the edge on its longer side
+      draw(g, time, (pw * Math.max(fx, 1 - fx)) / unit, (ph * Math.max(fy, 1 - fy)) / unit);
     }
 
     function frame(now) {
@@ -45,7 +58,7 @@ export default function Artwork({ kind, still = false }) {
       paint();
     }
 
-    const resize = new ResizeObserver(paint);
+    const resize = new ResizeObserver(place);
     resize.observe(canvas);
     const view = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(raf);

@@ -4,6 +4,15 @@ import Artwork from "./Artwork";
 
 const categories = ["All", ...new Set(projects.map((p) => p.category))];
 
+const tone = (p) => (projects.indexOf(p) % 2 ? "dark" : "bright"); // the same as its page
+
+// A light in the card follows your mouse
+function light(e) {
+  const { left, top } = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - top}px`);
+}
+
 export default function Projects({ filter: active, onFilter }) {
   const ref = useCardSlide(active);
   const visible = projects.filter((p) => active === "All" || p.category === active);
@@ -42,7 +51,7 @@ export default function Projects({ filter: active, onFilter }) {
         <div className="track">
           {visible.map((project) => (
             <article className="slot" key={project.slug} id={`card-${project.slug}`}>
-              <div className="card">
+              <div className={`card ${tone(project)}`} onPointerMove={light}>
                 {/* Swap for <img src=... alt=... /> when you have a screenshot */}
                 <div className="card-art">
                   <Artwork kind={project.art} />
@@ -56,7 +65,7 @@ export default function Projects({ filter: active, onFilter }) {
                     href={`#work/${project.slug}`}
                     aria-label={`Open project: ${project.title}`}
                   >
-                    Open project
+                    Open project<span aria-hidden="true">&#8599;</span>
                   </a>
                 </div>
               </div>

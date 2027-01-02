@@ -902,6 +902,14 @@ a:hover {
 .log li:last-child {
   border: 0;
 }
+.log li > div {
+  transition: opacity 0.45s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .log[data-at] li:not([data-on]) > div {
+    opacity: 0.62; /* still easy to read */
+  }
+}
 .log h3 {
   font-size: clamp(1.7rem, 2.5vw, 2.3rem);
   font-weight: 500;
@@ -970,6 +978,21 @@ a:hover {
   text-transform: uppercase;
   mask-image: radial-gradient(ellipse 0.5em 0.27em, transparent 35%, #000);
   mix-blend-mode: lighten;
+}
+.deep-title span {
+  display: inline;
+}
+/* Two lines on a tall screen, with the hole between them */
+@media (max-width: 768px), (orientation: portrait) {
+  .deep-title {
+    font-size: min(49vw, 31vh);
+    line-height: 1.04;
+    text-align: center;
+    mask-image: radial-gradient(ellipse 0.5em 0.36em, transparent 25%, #000);
+  }
+  .deep-title span {
+    display: block;
+  }
 }
 .readout {
   position: relative;

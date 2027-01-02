@@ -6,6 +6,7 @@ import {
   INTRO,
   RINGS,
   TRIP,
+  nightAt,
   ZOOM,
   clamp,
   corePoint,
@@ -21,6 +22,8 @@ import {
   swallow,
 } from "../cosmos/director";
 import { advance, createPortal, trip, tripPoint } from "../cosmos/trip";
+import { createPace } from "../cosmos/pace";
+import site from "../data/site";
 import { HOLD_VH, JOURNEY_VH, SPIN } from "../config";
 import Profile from "./Profile";
 
@@ -65,6 +68,7 @@ export default function Cosmos() {
     const letters = [...loop.querySelectorAll("[data-letter]")];
     const orbit = deep.querySelector(".orbit");
     const skills = [...orbit.querySelectorAll("[data-skill]")];
+    const log = deep.querySelector(".log");
     const behind = stage.querySelector(".deep-title");
     const figure = profile.querySelector(".profile-photo");
     const ring = createRing(...profile.querySelectorAll("[data-ring]"), window.innerWidth < 768 ? 220 : 560);
@@ -76,6 +80,13 @@ export default function Cosmos() {
     } catch (error) {
       console.warn("The background could not start:", error);
     }
+
+    // Fewer trails on a device that can't keep up
+    const look = createPace((level) => {
+      engine.ease(level);
+      engine.resize(w, h);
+    });
+    let night = 0;
 
     let w = 1;
     let h = 1;
@@ -94,6 +105,7 @@ export default function Cosmos() {
     let pulled = null; // the page a trip is pulling on
     let last = performance.now();
     let raf = 0;
+    let drawn = false; // was the hole drawn in this picture
     // Seconds into the entrance. Skipped when you arrive further down the page
     let intro = still || window.scrollY > 40 || window.location.hash ? INTRO.end : 0;
     let fontsReady = false;
@@ -105,6 +117,7 @@ export default function Cosmos() {
       portrait = w < 768 || w < h;
       engine?.resize(w, h);
       portal.resize(w, h);
+      night = nightAt(site.timeZone);
       sheets.style.transform = "";
       const top = (el) => el.getBoundingClientRect().top + window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -134,6 +147,7 @@ export default function Cosmos() {
     const inLoopRange = () => marks.loopTop < Infinity;
 
     function render(dt) {
+      drawn = false;
       const q = inLoopRange() ? clamp((y - marks.loopTop) / (marks.loopEnd - marks.loopTop)) : 0;
       const inLoop = y > marks.loopTop - h;
       const inDeep = y > marks.deepTop && y < marks.deepEnd;
@@ -196,8 +210,15 @@ export default function Cosmos() {
         band[0] += (r - band[0]) * (band[2] < 0.05 ? 1 : Math.min(1, dt * 9));
         band[1] = round + SEATS[held] * (Math.PI / 4);
       }
-      band[2] += ((held >= 0 ? 1 : 0) - band[2]) * Math.min(1, dt * 6);
-      if (!arrived || trip.phase) engine?.draw({ ...shot, ...core, flow, rot, band });
+      // Above the skills, every job has a stream of its own: the latest the widest
+      const job = inDeep && arriving < 0.3 && log.dataset.at !== undefined ? Number(log.dataset.at) : -1;
+      if (held < 0 && job >= 0) {
+        const r = 0.3 + 0.62 * (1 - job / Math.max(log.children.length - 1, 1));
+        band[0] += (r - band[0]) * (band[2] < 0.05 ? 1 : Math.min(1, dt * 3));
+      }
+      band[2] += ((held >= 0 ? 1 : job >= 0 ? 0.6 : 0) - band[2]) * Math.min(1, dt * 6);
+      drawn = Boolean(engine) && (!arrived || Boolean(trip.phase));
+      if (!arrived || trip.phase) engine?.draw({ ...shot, ...core, flow, rot, band, night });
 
       const cx = ((core.coreX + 1) / 2) * w;
       const cy = ((1 - core.coreY) / 2) * h;
@@ -326,6 +347,7 @@ export default function Cosmos() {
       mouse.x += (mouse.tx - mouse.x) * 0.05;
       mouse.y += (mouse.ty - mouse.y) * 0.05;
       render(dt);
+      if (drawn && !document.hidden) look(passed);
 
       // Fully swallowed: this frame and the top of the page look the same,
       // so stepping back to the top is invisible and the page never ends.
@@ -387,7 +409,8 @@ export default function Cosmos() {
     <div className="cosmos" ref={stageRef}>
       <canvas ref={canvasRef} aria-hidden="true" />
       <p className="deep-title" aria-hidden="true">
-        Toolkit
+        <span>Tool</span>
+        <span>kit</span>
       </p>
 
       <div className="hero-title">

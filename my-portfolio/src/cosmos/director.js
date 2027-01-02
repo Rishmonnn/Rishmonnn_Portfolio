@@ -18,6 +18,15 @@ export const ramp = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 
+/* 1 at night and 0 by day, where you are, with an hour of dusk and dawn */
+export function nightAt(timeZone) {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" })
+    .format(new Date())
+    .split(":");
+  const hour = Number(h) + Number(m) / 60;
+  return hour < 12 ? 1 - ramp(5, 6, hour) : ramp(17.5, 18.5, hour);
+}
+
 export const ZOOM = 1.5; // the lens, unless a shot has its own
 
 // Each shot is a camera and a mood. x, y place the hole on screen (-1 to 1)

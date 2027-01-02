@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#01010d" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Page not found | Richmond Ajias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400..600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; overflow: hidden; background: #01010d; color: #fff; font: 1.1rem/1.5 Geist, system-ui, sans-serif; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+    h1 { position: fixed; inset: 0; display: grid; place-items: center; color: #6331fb; font: 400 min(52vw, 74vh)/1 Anton, Impact, sans-serif; mix-blend-mode: lighten; -webkit-mask: radial-gradient(ellipse .42em .3em, transparent 25%, #000); mask: radial-gradient(ellipse .42em .3em, transparent 25%, #000); }
+    main { position: fixed; inset: auto 0 0; padding: clamp(1.25rem, 3vw, 2.75rem); display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
+    p { font-size: clamp(1.3rem, 2.4vw, 1.9rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+    a { padding: .8rem 1.5rem; border-radius: 99px; background: #fff; color: #01010d; font-weight: 500; text-decoration: none; }
+    a:focus-visible { outline: 2px solid #ad94ff; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <h1>404</h1>
+  <canvas aria-hidden="true"></canvas>
+  <main>
+    <p>This page isn't here. It may have fallen in.</p>
+    <a href="/">Go to the home page</a>
+  </main>
+  <script>
+    // A small, flat cousin of the hole on the home page
+    const canvas = document.querySelector("canvas");
+    const g = canvas.getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const trails = Array.from({ length: 700 }, () => [Math.random(), Math.random() * 6.283, Math.random()]);
+    let time = 0, last = 0;
+    function draw(now = 0) {
+      time += last ? Math.min((now - last) / 1000, 0.05) : 0;
+      last = now;
+      const d = Math.min(devicePixelRatio || 1, 2);
+      const w = (canvas.width = innerWidth * d), h = (canvas.height = innerHeight * d);
+      const size = Math.hypot(w, h) * 0.6;
+      g.translate(w / 2, h / 2);
+      g.rotate(-0.12);
+      g.scale(1, 0.42);
+      for (const [seed, angle, light] of trails) {
+        const life = (seed + time * 0.02) % 1;
+        const r = size * (0.045 + Math.pow(1 - life, 2.2));
+        const from = angle + time * 0.05 - Math.log(r / size) * 2.2;
+        g.globalAlpha = Math.min(life * 6, 1, (1 - life) * 14) * (0.15 + 0.85 * light * light * light);
+        g.strokeStyle = r < size * 0.16 ? "#fff" : r < size * 0.34 ? "#d9ccff" : "#6331fb";
+        g.lineWidth = (0.7 + light) * d;
+        g.beginPath();
+        g.arc(0, 0, r, from, from + 0.12 + light * 0.4);
+        g.stroke();
+      }
+      if (!still) requestAnimationFrame(draw);
+    }
+    draw();
+    if (still) addEventListener("resize", () => draw());
+  </script>
+</body>
+</html>

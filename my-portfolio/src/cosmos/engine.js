@@ -279,12 +279,12 @@ const SOFTEN_FS = `#version 300 es
 
 const SKY_FS = `#version 300 es
   precision highp float;
-  in vec2 v; out vec4 o; uniform vec2 uRes; uniform float uDpr, uCloud, uStars; uniform sampler2D uClouds;
+  in vec2 v; out vec4 o; uniform vec2 uRes; uniform float uDpr, uCloud, uStars, uNight; uniform sampler2D uClouds;
   ${HASH}  void main() {
     vec3 c = mix(vec3(0.07, 0.035, 0.2), ${PALETTE.onyx}, smoothstep(-1.0, 0.3, v.y));
     vec2 spot = gl_FragCoord.xy / (3.0 * uDpr), cell = floor(spot);
     float round = 1.0 - smoothstep(0.15, 0.5, length(spot - cell - 0.5));
-    c += step(0.9988, hash(cell)) * (0.2 + 0.8 * hash(cell + 7.0)) * round * uStars;
+    c += step(mix(0.9988, 0.9966, uNight), hash(cell)) * (0.2 + 0.8 * hash(cell + 7.0)) * round * uStars;
     vec4 cloud = texture(uClouds, v * 0.5 + 0.5);
     c = c * (1.0 - cloud.a * uCloud) + cloud.rgb * uCloud;
     c += (hash(gl_FragCoord.xy) - 0.5) * 0.012; // dither, so the gradient doesn't band
@@ -440,10 +440,15 @@ export function createEngine(canvas, count, grains) {
   let cw = 1;
   let ch = 1;
   let frame = 0;
+  let share = 1; // how much of it all gets drawn, see pace.js
+  let sharp = 2; // most pixels per pixel
 
   return {
+    ease(level) {
+      ({ share, sharp } = level);
+    },
     resize(width, height) {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, sharp);
       w = canvas.width = Math.round(width * dpr);
       h = canvas.height = Math.round(height * dpr);
       gl.viewport(0, 0, w, h);
@@ -490,7 +495,9 @@ export function createEngine(canvas, count, grains) {
       gl.useProgram(sky.p);
       gl.uniform2f(sky.at.uRes, w, h);
       gl.uniform1f(sky.at.uDpr, dpr);
-      gl.uniform1f(sky.at.uCloud, s.cloud);
+      // Clouds by day, more stars by night
+      gl.uniform1f(sky.at.uCloud, s.cloud * (1.1 - 0.45 * s.night));
+      gl.uniform1f(sky.at.uNight, s.night);
       // Looking down the funnel there is no sky to have stars in
       gl.uniform1f(sky.at.uStars, Math.min(Math.max(1.5 - Math.abs(s.pitch + s.lift) * 1.2, 0), 1));
       gl.bindVertexArray(quad);
@@ -506,18 +513,18 @@ export function createEngine(canvas, count, grains) {
         for (const [name, value] of [
           ["uFlow", s.flow], ["uRot", s.rot], ["uPull", s.pull], ["uPitch", s.pitch], ["uRoll", s.roll],
           ["uDist", s.dist], ["uLift", s.lift], ["uTrail", s.trail], ["uArms", s.arms],
-          ["uZoom", s.zoom], ["uDpr", dpr], ["uDim", s.dim], ["uDust", s.dust],
+          ["uZoom", s.zoom], ["uDpr", dpr], ["uDim", s.dim * share ** -0.3], ["uDust", s.dust * share ** -0.3],
         ]) if (at[name]) gl.uniform1f(at[name], value);
       }
       gl.useProgram(streak.p);
       gl.bindVertexArray(trails);
-      for (const [gas, much] of [[1, GAS], [0, count]]) {
+      for (const [gas, much] of [[1, GAS], [0, Math.round(count * share)]]) {
         gl.uniform1f(streak.at.uGas, gas);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, much);
       }
       gl.useProgram(dust.p);
       gl.bindVertexArray(specks);
-      gl.drawArrays(gl.POINTS, 0, grains);
+      gl.drawArrays(gl.POINTS, 0, Math.round(grains * share));
 
       if (s.glow > 0.001 || s.flash > 0.001) {
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

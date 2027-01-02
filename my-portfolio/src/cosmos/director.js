@@ -6,8 +6,8 @@
  *                        hole
  *   journey 0.39 - 0.54  through the middle of it, down the throat
  *   journey 0.54 - 0.64  the light at the far end, until it fills the view
- *   journey 0.64 - 0.92  inside: projects spiral into the centre
- *   journey 0.92 - 1.00  light opens from the centre and becomes the page
+ *   journey 0.64 - 0.86  the light clears onto the portrait (Profile.jsx)
+ *   journey 0.86 - 1.00  which stays until the next section slides over it
  *   loop    0.00 - 1.00  the hole opens in the page, back to journey 0
  */
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -28,12 +28,11 @@ const RIM = { x: 0.04, y: -0.04, pitch: 0.42, roll: -0.2, dist: 1.35, lift: 0, p
 const MOUTH = { x: 0, y: -0.04, pitch: 0.64, roll: -0.34, dist: 0.5, lift: -0.3, pull: 1, sink: 1.55, lead: 1, trail: 0.66, arms: 0, glow: 0.2, flash: 0, dim: 1, dust: 1, cloud: 0, twist: 2 };
 const THROAT = { x: 0, y: 0, pitch: 0.86, roll: -0.55, dist: 0.13, lift: -1.14, pull: 1.1, sink: 1.65, lead: 1, trail: 0.7, arms: 0, glow: 0.3, flash: 0, dim: 1.1, dust: 1, cloud: 0, twist: 2 };
 const LIGHT = { x: 0, y: 0, pitch: 1, roll: -0.8, dist: 0.12, lift: -1.7, pull: 1.15, sink: 1.75, lead: 1, trail: 0.7, arms: 0, glow: 1.5, flash: 0, dim: 1.1, dust: 1, cloud: 0, twist: 2 };
-const INSIDE = { x: 0, y: -0.08, pitch: 0.66, roll: 0.24, dist: 2.7, lift: 0, pull: 0.55, sink: 1, lead: 0, trail: 0.4, arms: 0.9, glow: 0.05, flash: 0, dim: 1.1, dust: 0.6, cloud: 0, twist: 2 };
 const DEEP = { x: 0.45, y: 0.1, pitch: 1.15, roll: 0, dist: 2.3, lift: 0, pull: 0.5, sink: 1, lead: 0, trail: 0.7, arms: 0.35, glow: 0.04, flash: 0, dim: 0.5, dust: 0.25, cloud: 0, twist: 1.5 };
 
 // The flight: where the camera is at which point of the journey
 const FLIGHT = [[0, REST], [0.17, LEAN], [0.29, RIM], [0.39, MOUTH], [0.52, THROAT], [0.64, LIGHT]];
-const ENTER = FLIGHT[FLIGHT.length - 1][0]; // behind the flash, the scene changes here
+export const ENTER = FLIGHT[FLIGHT.length - 1][0]; // behind the light, the portrait takes over here
 
 // A smooth curve through the stops: it never pauses at one or swings past it
 function along(stops, p) {
@@ -56,19 +55,10 @@ function along(stops, p) {
 }
 
 export function journeyShot(p, portrait) {
-  if (p < ENTER) {
-    const tall = { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1, dim: 1.3 };
-    const shot = along(portrait ? [[0, tall], ...FLIGHT.slice(1)] : FLIGHT, p);
-    shot.flash = clamp((p - 0.535) / (ENTER - 0.535 - 0.005)) ** 1.5;
-    return shot;
-  }
-  const t = ramp(ENTER, 1, p);
-  return {
-    ...INSIDE,
-    dist: lerp(2.9, 1.9, t),
-    glow: lerp(0.05, 0.9, ramp(0.86, 0.96, p)),
-    flash: (1 - clamp((p - ENTER - 0.005) / 0.13)) ** 1.4,
-  };
+  const tall = { ...REST, x: 0, y: -0.34, pitch: 0.42, dist: 3.1, dim: 1.3 };
+  const shot = along(portrait ? [[0, tall], ...FLIGHT.slice(1)] : FLIGHT, p);
+  shot.flash = clamp((p - 0.535) / (ENTER - 0.535 - 0.005)) ** 1.5;
+  return shot;
 }
 
 /*

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createEngine } from "../cosmos/engine";
 import {
+  ENTER,
   INTRO,
   clamp,
   corePoint,
@@ -10,25 +11,18 @@ import {
   introShot,
   introWord,
   journeyShot,
+  lerp,
   ramp,
   swallow,
 } from "../cosmos/director";
-import projects from "../data/projects";
-import skills from "../data/skills";
 import { JOURNEY_VH, SPIN } from "../config";
-import Artwork from "./Artwork";
+import Profile from "./Profile";
 
 const HEADLINE = [
   ["Richmond", "Ajias", "builds"],
   ["hardware", "and", "the", "software"],
   ["that", "makes", "it", "think."],
 ];
-
-// What falls in once you're through: projects, with skills between them
-const DEBRIS = projects.slice(0, 5).flatMap((project, i) => [
-  { key: `p${project.id}`, project },
-  ...(skills[i] ? [{ key: skills[i].name, word: skills[i].name }] : []),
-]);
 
 const ZOOM = 1.5;
 
@@ -42,14 +36,15 @@ const reducedMotion = () =>
 export default function Cosmos() {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
-  const irisRef = useRef(null);
+  const profileRef = useRef(null);
+  const veilRef = useRef(null);
 
   useEffect(() => {
     const stage = stageRef.current;
-    const iris = irisRef.current;
+    const profile = profileRef.current;
+    const veil = veilRef.current;
     const still = reducedMotion();
     const words = [...stage.querySelectorAll("[data-word]")];
-    const debris = [...stage.querySelectorAll("[data-debris]")];
     const title = stage.querySelector(".hero-title");
     const headline = title.querySelector("h1");
     const hint = title.querySelector("p");
@@ -113,10 +108,11 @@ export default function Cosmos() {
       const inJourney = y < marks.journey + h;
       const visible = inJourney || inDeep || inLoop;
       stage.style.visibility = visible ? "visible" : "hidden";
-      const reached = still ? 0 : clamp(y / marks.journey);
+      // Without motion it is two still pictures: the hole, then the portrait
+      const reached = still ? Number(y > h / 2) : clamp(y / marks.journey);
       // The end of the loop is the start of the journey
       if (inLoop) shown = 0;
-      else if (!inJourney || shown === null) shown = reached;
+      else if (still || !inJourney || shown === null) shown = reached;
       else shown = follow(shown, reached, dt);
       const p = shown;
       if (!visible) return; // covered by paper, nothing to draw
@@ -134,7 +130,8 @@ export default function Cosmos() {
       shot.x += mouse.x * 0.02;
       shot.y -= mouse.y * 0.02;
       const core = corePoint(shot, ZOOM, w / h);
-      engine?.draw({ ...shot, ...core, flow, rot, zoom: ZOOM });
+      const arrived = !inDeep && !inLoop && p >= ENTER;
+      if (!arrived) engine?.draw({ ...shot, ...core, flow, rot, zoom: ZOOM });
 
       const cx = ((core.coreX + 1) / 2) * w;
       const cy = ((1 - core.coreY) / 2) * h;
@@ -162,34 +159,17 @@ export default function Cosmos() {
         if (passed > 0) hint.style.opacity = 1 - ramp(0, 0.2, passed);
       }
 
-      const falling = !inDeep && !inLoop && p > 0.6 && p < 0.99;
-      const size = Math.hypot(w, h) * 0.62;
-      debris.forEach((el, i) => {
-        const start = 0.66 + (i / debris.length) * 0.13;
-        const t = clamp((p - start) / 0.21);
-        const on = falling && t > 0 && t < 1;
-        el.style.visibility = on ? "visible" : "hidden";
-        if (!on) return;
-        const a = i * 2.4 + t * 3.6;
-        const r = size * Math.pow(1 - t, 1.15);
-        const s = Math.pow(1 - t, 0.9) * (portrait ? 1.05 : 1.7);
-        // Circling in the plane of the disc, as the camera sees it
-        const across = Math.cos(a) * r;
-        const along = Math.sin(a) * r * Math.sin(shot.pitch);
-        const [c, d] = [Math.cos(shot.roll), Math.sin(shot.roll)];
-        el.style.transform =
-          `translate(-50%, -50%) translate(${cx + across * c + along * d}px, ${cy + along * c - across * d}px)` +
-          ` rotateX(${Math.sin(a * 1.3) * 48}deg) rotateY(${Math.cos(a) * 52}deg)` +
-          ` rotateZ(${(t * 150 - 30) * (i % 2 ? 1 : -1)}deg) scale(${s})`;
-        el.style.opacity = ramp(0, 0.08, t) * (1 - ramp(0.9, 1, t));
-      });
-
-      // Light opening from the centre until it is the page
-      const open = inLoop || inDeep ? 0 : ramp(0.92, 1, p);
-      iris.style.opacity = open > 0 ? 1 : 0;
-      if (open > 0) {
-        const r = open * open * Math.hypot(w, h) * 0.62;
-        iris.style.background = `radial-gradient(circle at ${cx}px ${cy}px, var(--white) ${r}px, rgba(255, 255, 255, 0) ${r * 1.25 + 30}px)`;
+      // The light clears, and there you are
+      profile.style.visibility = arrived ? "inherit" : "hidden"; // hidden with the stage
+      const clearing = clamp((p - ENTER) / 0.13);
+      veil.style.opacity = arrived ? (1 - clearing) ** 1.4 : 0;
+      if (arrived) {
+        // White over black would be grey, so the light turns lilac as it thins
+        const [r, g] = [lerp(255, 126, ramp(0, 0.5, clearing)), lerp(255, 82, ramp(0, 0.5, clearing))];
+        veil.style.background = `rgb(${r}, ${g}, 255)`;
+        profile.style.setProperty("--in", ramp(ENTER, 0.86, p));
+        profile.style.setProperty("--mx", still ? 0 : mouse.x);
+        profile.style.setProperty("--my", still ? 0 : mouse.y);
       }
 
       // The hole opening in the last sheet
@@ -286,23 +266,8 @@ export default function Cosmos() {
         <p data-word>Scroll to fall in</p>
       </div>
 
-      <div className="debris" aria-hidden="true">
-        {DEBRIS.map(({ key, project, word }) =>
-          project ? (
-            <div data-debris className="shard" key={key}>
-              <Artwork kind={project.art} still />
-              <span>{project.category}</span>
-              <b>{project.title}</b>
-            </div>
-          ) : (
-            <div data-debris className="shard-word" key={key}>
-              {word}
-            </div>
-          ),
-        )}
-      </div>
-
-      <div className="iris" ref={irisRef} />
+      <Profile ref={profileRef} />
+      <div className="veil" ref={veilRef} />
     </div>
   );
 }

@@ -9,6 +9,12 @@ const site = {
   linkedin: null, // e.g. "https://linkedin.com/in/your-name"
   formspreeId: null, // from formspree.io. The contact form needs this to send
   currently: "AquaReserve prototype and AERIS architecture",
+
+  // The full-screen portrait after the fall
+  school: "PHINMA COC",
+  timeZone: "Asia/Manila", // for the clock
+  line: "Computer engineering student building hardware and the software that makes it think.",
+  focus: ["Embedded systems", "Firmware in C++", "Digital logic", "Full-stack web", "Systems architecture"],
 };
 
 export const channels = [

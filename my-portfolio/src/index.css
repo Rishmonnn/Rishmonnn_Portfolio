@@ -191,52 +191,129 @@ main {
   bottom: 2.1rem;
   font-size: 0.95rem;
 }
-.debris > * {
-  position: absolute;
-  top: 0;
-  left: 0;
-  visibility: hidden;
-  will-change: transform;
-}
-.shard {
-  display: grid;
-  grid-template: 1fr auto / 1fr auto;
-  align-items: end;
-  width: 340px;
-  aspect-ratio: 16 / 11;
-  padding: 1.1rem 1.25rem;
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--white);
-  color: var(--onyx);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
-}
-.shard .artwork {
-  bottom: auto;
-  height: 66%;
-  background: var(--indigo);
-}
-.shard b {
-  grid-area: 2 / 1;
-  font-size: 1.6rem;
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-}
-.shard span {
-  grid-area: 2 / 2;
-  font-size: 0.85rem;
-}
-.shard-word {
-  font-size: 2.4rem;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-}
-.iris {
+.veil {
   position: absolute;
   inset: 0;
+  background: var(--white);
   opacity: 0;
+  pointer-events: none;
+}
+
+/* ================= PORTRAIT ================= */
+@font-face {
+  font-family: "Anton";
+  src: url("./assets/anton.woff2") format("woff2");
+  font-display: swap;
+}
+.profile {
+  --in: 0;
+  --late: clamp(0, var(--in) * 2.5 - 1.5, 1); /* the small print comes last */
+  /* two lines of name that always fit between the facts and the text below */
+  --size: min(16vw, (100vh - 18.5rem) / 2.12);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  background: radial-gradient(110% 130% at 18% 12%, #7a4dff, var(--indigo) 42%, #2f11b4 100%);
+  line-height: 1.35;
+}
+.profile-name {
+  position: absolute;
+  top: 8.9rem;
+  left: var(--gutter);
+  background: linear-gradient(90deg, var(--onyx) 14%, rgba(1, 1, 13, 0.7) 50%, rgba(1, 1, 13, 0) 98%);
+  background-clip: text;
+  color: transparent;
+  font: 400 var(--size) / 1.06 "Anton", var(--sans);
+  text-transform: uppercase;
+  opacity: clamp(0, var(--in) * 2, 1);
+  transform: translateX(calc((1 - var(--in)) * -7vw + var(--mx, 0) * 0.5vw));
+}
+.profile-name span {
+  display: block;
+}
+.profile-photo {
+  position: absolute;
+  /* close enough for the end of the name to run behind it, on any shape of screen */
+  right: max(-1vw, 100vw - var(--gutter) - var(--size) * 3.3 - 77vh);
+  bottom: -3%;
+  height: 104%;
+  transform-origin: 60% 100%;
+  transform: translate(calc(var(--mx, 0) * -0.7vw), calc((1 - var(--in)) * 7vh + var(--my, 0) * -0.5vh))
+    scale(calc(1.14 - 0.14 * var(--in)));
+}
+.profile-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 90% at 100% 100%, rgba(1, 1, 13, 0.85), rgba(1, 1, 13, 0) 75%);
+}
+.profile-facts,
+.profile-focus,
+.profile-about,
+.profile-cta {
+  position: absolute;
+  opacity: var(--late);
+}
+.profile-facts {
+  top: 5.9rem;
+  left: var(--gutter);
+  display: flex;
+  gap: 3rem;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.profile-facts dt {
+  font-size: 0.85rem;
+  color: #e4dcff;
+}
+.profile-facts dd {
+  font-weight: 500;
+}
+.profile-focus {
+  right: var(--gutter);
+  bottom: 6.4rem;
+  text-align: right;
+}
+.profile-focus h3 {
+  margin-bottom: 0.5rem;
+  font: 400 1.25rem/1.2 "Anton", var(--sans);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.profile-about {
+  bottom: 2.1rem;
+  left: var(--gutter);
+  max-width: 25rem;
+}
+.profile-about p {
+  margin-bottom: 0.9rem;
+  text-indent: 2.5rem;
+  text-wrap: pretty;
+}
+.profile-about a {
+  display: inline-block;
+  margin-right: 1.25rem;
+  padding-block: 0.35rem;
+  font-weight: 500;
+  text-underline-offset: 0.25em;
+}
+.profile-cta {
+  right: var(--gutter);
+  bottom: 2.1rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 99px;
+  background: var(--white);
+  color: var(--onyx);
+  font-weight: 500;
+  text-decoration: none;
+}
+.profile-cta:hover {
+  background: var(--onyx);
+  color: #fff;
 }
 
 /* ================= NAVBAR ================= */
@@ -883,6 +960,39 @@ a:hover {
 }
 
 /* ================= SMALLER SCREENS ================= */
+@media (max-aspect-ratio: 7/5) {
+  .profile-focus {
+    display: none; /* no room beside the portrait, and About covers the same ground */
+  }
+  .profile-photo {
+    height: 86%;
+    mask-image: linear-gradient(transparent, #000 12%); /* the ears are cut off in the photo */
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .profile-name {
+    top: 9.6rem;
+    font-size: min(24.5vw, 17vh);
+  }
+  .profile-photo {
+    right: -6vw;
+    bottom: 0;
+    height: min(57%, 128vw);
+  }
+  .profile-shade {
+    background: linear-gradient(0deg, rgba(1, 1, 13, 0.94) 8%, rgba(1, 1, 13, 0.7) 26%, rgba(1, 1, 13, 0) 52%);
+  }
+  .profile-about {
+    right: var(--gutter);
+    bottom: 1.6rem;
+  }
+  .profile-about p {
+    text-indent: 0;
+  }
+  .profile-cta {
+    bottom: 1.5rem;
+  }
+}
 @media (max-width: 900px) {
   .about-grid,
   .contact-grid,
@@ -938,15 +1048,6 @@ a:hover {
   .slot:nth-child(even) .card .card-art {
     background: var(--indigo);
   }
-  .shard {
-    width: 250px;
-  }
-  .shard b {
-    font-size: 1.25rem;
-  }
-  .shard-word {
-    font-size: 1.6rem;
-  }
   .id-main-content {
     gap: 1rem;
   }
@@ -979,7 +1080,7 @@ a:hover {
     scroll-behavior: auto;
   }
   #home {
-    height: 100vh;
+    height: 200vh; /* the hole, then the portrait */
   }
   #loop {
     display: none;
